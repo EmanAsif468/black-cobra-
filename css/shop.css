@@ -1,0 +1,94 @@
+.shop-category-section{padding-top:25px}.shop-category-section+.shop-category-section{padding-top:42px}.shop-group-heading{display:flex;align-items:end;justify-content:space-between;margin-bottom:17px}.shop-group-heading h2{font-size:27px;margin:5px 0 0}.shop-group-heading .text-link{font-size:9px}.shop-category-section .product-grid-wide{grid-template-columns:repeat(4,minmax(0,1fr))}
+.more-category-menu{border-bottom:1px solid var(--line);padding:0 0 12px;margin:0 0 5px;color:#777871;font-size:9px}.more-category-menu summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;max-width:230px;padding:4px 0}.more-category-menu summary::-webkit-details-marker{display:none}.more-category-menu[open] summary span{transform:rotate(45deg)}.more-category-menu>div{display:flex;gap:9px;flex-wrap:wrap;padding:10px 0 1px}.more-category-menu>div a{border:1px solid var(--line);border-radius:24px;padding:7px 11px;color:#65665e;transition:.2s}.more-category-menu>div a:hover{background:#282925;color:white;border-color:#282925}
+@media(max-width:1000px){.shop-category-section .product-grid-wide{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.shop-group-heading h2{font-size:22px}.shop-group-heading .text-link{font-size:8px}.shop-category-section{padding-top:18px}.shop-category-section+.shop-category-section{padding-top:31px}.shop-category-section .product-grid-wide{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* All-products view: category page wala layout */
+#shop-products {
+  display: block !important;
+  grid-template-columns: none !important;
+  gap: 0 !important;
+}
+
+#shop-products > .shop-category-section {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+#shop-products .shop-category-section .product-grid-wide {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 32px 18px !important;
+  align-items: start !important;
+}
+
+@media (max-width: 1000px) {
+  #shop-products .shop-category-section .product-grid-wide {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 700px) {
+  #shop-products .shop-category-section .product-grid-wide {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 24px 12px !important;
+  }
+}
+
+@media (max-width: 360px) {
+  #shop-products .shop-category-section .product-grid-wide {
+    grid-template-columns: 1fr !important;
+  }
+}
+/* Sort/flat view: cards seedha #shop-products ke andar */
+#shop-products.product-grid-wide {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 32px 18px !important;
+  align-items: start !important;
+}
+
+#shop-products.product-grid-wide > .product-card {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+@media (max-width: 1000px) {
+  #shop-products.product-grid-wide {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 700px) {
+  #shop-products.product-grid-wide {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 24px 12px !important;
+  }
+}/* Mobile/desktop: har row ke cards barabar height ke */
+#shop-products.product-grid-wide > .product-card,
+#shop-products .shop-category-section .product-grid-wide > .product-card {
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100% !important;
+}
+
+#shop-products.product-grid-wide,
+#shop-products .shop-category-section .product-grid-wide {
+  align-items: stretch !important;
+}
+
+#shop-products .product-info {
+  flex: 1 1 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+#shop-products .product-meta {
+  flex: 1 1 auto !important;
+}
+/* Category sections hamesha poori chowrai lein */
+#shop-products > .shop-category-section {
+  grid-column: 1 / -1 !important;
+  width: 100% !important;
+}

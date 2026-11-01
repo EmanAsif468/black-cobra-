@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f6f5f2"><title>Checkout — LUXORA</title><link rel="stylesheet" href="css/styles.css"><link rel="stylesheet" href="css/account.css"><script defer src="js/products.js"></script><script defer src="js/app.js"></script></head>
+<body data-page="checkout"><div id="site-header"></div><main class="wrap page-shell checkout-shell"><div class="page-heading compact-heading"><div><span class="eyebrow">YOUR LUXORA ORDER</span><h1>Delivery <em>details.</em></h1><p id="checkout-customer"></p></div><a class="text-link" href="cart.html">Back to bag <span>↗</span></a></div>
+<div id="checkout-content" class="checkout-layout">
+<form id="checkout-form" class="checkout-form">
+  <h2>Where should we send it?</h2>
+  <label for="checkout-email">Email (order will be placed on this email)</label>
+  <input id="checkout-email" type="email" readonly>
+  <label for="checkout-phone">Phone number</label>
+  <input id="checkout-phone" name="phone" type="tel" autocomplete="tel" required maxlength="30">
+  <label for="checkout-address">Delivery address</label>
+  <textarea id="checkout-address" name="address" rows="3" maxlength="300" required></textarea>
+  <div class="account-form-row">
+    <div><label for="checkout-city">City</label><input id="checkout-city" name="city" autocomplete="address-level2" required maxlength="100"></div>
+    <div><label for="checkout-postal">Postal code <span>(optional)</span></label><input id="checkout-postal" name="postalCode" autocomplete="postal-code" maxlength="20"></div>
+  </div>
+  <label for="checkout-notes">Delivery note <span>(optional)</span></label>
+  <textarea id="checkout-notes" name="notes" rows="2" maxlength="300"></textarea>
+
+  <fieldset class="payment-options">
+    <legend>Payment method</legend>
+    <label class="payment-option"><input type="radio" name="paymentMethod" value="cod" checked><span>Cash on delivery</span></label>
+    <label class="payment-option"><input type="radio" name="paymentMethod" value="easypaisa"><span>Easypaisa</span></label>
+    <label class="payment-option"><input type="radio" name="paymentMethod" value="jazzcash"><span>JazzCash</span></label>
+  </fieldset>
+
+  <div id="mobile-payment-box" class="payment-demo-note hidden">
+    <strong id="mobile-payment-title"></strong>
+    <p id="mobile-payment-details"></p>
+    <label for="checkout-txn">Transaction ID <span>(fill after payment)</span></label>
+    <input id="checkout-txn" name="transactionId" maxlength="60" autocomplete="off">
+  </div>
+
+  <button type="submit" class="button button-dark" id="checkout-submit">Place order <span>↗</span></button>
+  <p id="checkout-feedback" class="account-feedback" aria-live="polite"></p>
+</form>
+<aside id="checkout-summary" class="order-summary"></aside>
+</div></main><div id="site-footer"></div></body></html>

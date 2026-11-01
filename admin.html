@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5f2">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin panel — LUXORA</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/admin.css">
+  <link rel="stylesheet" href="css/admin-orders.css">
+  <script defer src="js/products.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body data-page="admin">
+  <div id="site-header"></div>
+  <main class="wrap page-shell admin-shell">
+    <section class="admin-login" id="admin-login">
+      <span class="eyebrow">LUXORA STUDIO · ADMIN</span>
+      <h1>Welcome <em>back.</em></h1>
+      <p>Sign in to manage products and review customer orders.</p>
+      <form id="admin-login-form" class="admin-login-form">
+        <label for="admin-password">Admin password</label>
+        <input id="admin-password" name="password" type="password" autocomplete="current-password" required>
+        <button class="button button-dark" type="submit">Sign in <span>↗</span></button>
+        <p id="admin-login-feedback" class="admin-feedback" aria-live="polite"></p>
+      </form>
+      <div class="admin-password-help">Use the password you created the first time you opened the admin panel.</div>
+    </section>
+
+    <section class="admin-login hidden" id="admin-setup">
+      <span class="eyebrow">FIRST TIME · LUXORA STUDIO</span>
+      <h1>Create your <em>admin password.</em></h1>
+      <p>This password protects product and order management. Choose one only you know and keep it private.</p>
+      <form id="admin-setup-form" class="admin-login-form">
+        <label for="admin-setup-password">New admin password</label>
+        <input id="admin-setup-password" name="password" type="password" autocomplete="new-password" minlength="12" required>
+        <small>Use at least 12 characters.</small>
+        <label for="admin-setup-confirm">Confirm password</label>
+        <input id="admin-setup-confirm" name="confirm" type="password" autocomplete="new-password" minlength="12" required>
+        <button class="button button-dark" type="submit">Set password <span>↗</span></button>
+        <p id="admin-setup-feedback" class="admin-feedback" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section id="admin-dashboard" class="hidden">
+      <div class="admin-topline"><div><span class="eyebrow">LUXORA STUDIO</span><h1>Product <em>management.</em></h1></div><span class="demo-badge admin-secure-badge">PASSWORD PROTECTED</span></div>
+      <section class="admin-warning"><span>i</span><p><strong>Store manager.</strong> Product edits save to the server catalogue. Customer orders appear here after they sign in and place an order.</p></section>
+      <div class="admin-welcome"><div><span class="eyebrow">YOUR STORE CATALOGUE</span><h2>Manage your pieces.</h2><p>Add products, update details, or remove items from the storefront.</p></div><div class="admin-head-actions"><button id="admin-new-product" class="button button-dark" type="button">+ Add a product</button><button id="admin-logout" class="button button-outline" type="button">Sign out</button></div></div>
+      <div class="admin-metrics admin-single-metric"><article><span>PRODUCTS IN CATALOGUE</span><strong id="admin-product-count">0</strong><small>Saved on this website's server</small></article><article><span>CUSTOMER ORDERS</span><strong id="admin-order-count">0</strong><small>Orders placed through checkout</small></article></div>
+      <div class="admin-tabs" role="tablist"><button type="button" id="admin-tab-products" class="active">Products</button><button type="button" id="admin-tab-orders">Orders</button><button type="button" id="admin-tab-messages">Messages <span id="admin-unread-count"></span></button></div>
+      <section id="admin-products-panel" class="admin-panel admin-catalogue-panel"><div class="panel-title"><div><span class="eyebrow">STORE PRODUCTS</span><h3>Product catalogue</h3></div></div><div id="admin-message" class="admin-message" aria-live="polite"></div><div id="admin-products"></div></section>
+      <section id="admin-orders-panel" class="admin-panel admin-catalogue-panel hidden"><div class="panel-title"><div><span class="eyebrow">CUSTOMER CHECKOUTS</span><h3>Orders</h3></div></div><div id="admin-order-message" class="admin-message" aria-live="polite"></div><div id="admin-orders"></div></section>
+      <section class="admin-panel admin-catalogue-panel" id="admin-password-panel"><div class="panel-title"><div><span class="eyebrow">SECURITY</span><h3>Change admin password</h3></div></div><form id="admin-change-form" class="admin-login-form"><label for="admin-current-password">Current password</label><input id="admin-current-password" type="password" autocomplete="current-password" required><label for="admin-new-password">New password (12+ characters)</label><input id="admin-new-password" type="password" autocomplete="new-password" minlength="12" required><label for="admin-new-confirm">Confirm new password</label><input id="admin-new-confirm" type="password" autocomplete="new-password" minlength="12" required><button class="button button-dark" type="submit">Change password <span>↗</span></button><p id="admin-change-feedback" class="admin-feedback" aria-live="polite"></p></form></section>
+      <section id="admin-messages-panel" class="admin-panel admin-catalogue-panel hidden"><div class="panel-title"><div><span class="eyebrow">CUSTOMER MESSAGES</span><h3>Messages</h3></div></div><div id="admin-message" class="admin-message" aria-live="polite"></div><div id="admin-messages"></div></section>
+      <p class="admin-footnote">Products, stock, customer accounts, and cash-on-delivery orders are saved in the local database. Card payments and automatic emails need separate payment/email service setup.</p>
+    </section>
+  </main>
+  <dialog id="product-dialog" class="product-dialog">
+    <form id="product-form" class="product-admin-form">
+      <div class="dialog-heading"><div><span class="eyebrow">LUXORA CATALOGUE</span><h2 id="product-dialog-title">Add a product</h2></div><button id="product-dialog-close" type="button" class="dialog-close" aria-label="Close">×</button></div>
+      <input type="hidden" name="productId">
+      <label for="product-name">Product name</label><input id="product-name" name="name" maxlength="100" required>
+      <div class="admin-form-row"><div><label for="product-category">Category</label><select id="product-category" name="category" required><option value="jackets">Jackets</option><option value="pants">Pants</option><option value="shirts">Shirts</option><option value="trousers">Trousers</option><option value="artificial-glasses">Artificial glasses</option><option value="lens-glasses">Lens glasses</option><option value="watches">Watches</option><option value="more">More to love</option></select></div><div><label for="product-price">Price (PKR)</label><input id="product-price" name="price" type="number" min="1" step="1" required></div></div>
+      <label for="product-gender">Gender</label>
+<select id="product-gender" name="gender" required><option value="women">Women</option><option value="men">Men</option></select>
+<div class="size-stock-grid">
+  <label>XS <input type="number" min="0" step="1" value="0" name="size-XS"></label>
+  <label>S <input type="number" min="0" step="1" value="0" name="size-S"></label>
+  <label>M <input type="number" min="0" step="1" value="0" name="size-M"></label>
+  <label>L <input type="number" min="0" step="1" value="0" name="size-L"></label>
+  <label>XL <input type="number" min="0" step="1" value="0" name="size-XL"></label>
+</div>
+<small class="field-help">Total stock is calculated from the sizes above.</small>
+<label>Size guide (chest / length, inches)</label>
+<div class="size-guide-grid">
+  <div class="sg-head"><span>Size</span><span>Chest</span><span>Length</span></div>
+  <div class="sg-row"><span>XS</span><input type="text" name="guide-XS-chest" placeholder="34–36"><input type="text" name="guide-XS-length" placeholder="26"></div>
+  <div class="sg-row"><span>S</span><input type="text" name="guide-S-chest" placeholder="36–38"><input type="text" name="guide-S-length" placeholder="27"></div>
+  <div class="sg-row"><span>M</span><input type="text" name="guide-M-chest" placeholder="38–40"><input type="text" name="guide-M-length" placeholder="28"></div>
+  <div class="sg-row"><span>L</span><input type="text" name="guide-L-chest" placeholder="40–42"><input type="text" name="guide-L-length" placeholder="29"></div>
+  <div class="sg-row"><span>XL</span><input type="text" name="guide-XL-chest" placeholder="42–44"><input type="text" name="guide-XL-length" placeholder="30"></div>
+</div>
+      <label for="product-tone">Color / tone</label><input id="product-tone" name="tone" maxlength="60" required>
+      <label for="product-label">Small label</label><input id="product-label" name="label" maxlength="50" placeholder="New arrival" required>
+      <label for="product-image-file">Upload product photo</label><input id="product-image-file" name="imageFile" type="file" accept="image/jpeg,image/png,image/webp"><small class="field-help">JPG, PNG, or WebP · up to 5 MB. You can also use the image link field below.</small>
+      <label for="product-image">Or use an image link / Unsplash photo ID</label><input id="product-image" name="image" placeholder="photo-123abc or https://…" maxlength="500"><small class="field-help">If you choose a photo file, it will be uploaded to this website's server.</small>
+      <label for="product-description">Description</label><textarea id="product-description" name="description" rows="4" maxlength="700" required></textarea>
+      <p id="product-form-feedback" class="admin-feedback" aria-live="polite"></p>
+      <div class="dialog-actions"><button type="button" class="button button-outline" id="product-dialog-cancel">Cancel</button><button type="submit" class="button button-dark">Save product <span>↗</span></button></div>
+    </form>
+  </dialog>
+  <div id="site-footer"></div>
+</body>
+</html>

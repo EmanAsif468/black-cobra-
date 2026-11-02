@@ -189,7 +189,37 @@ const genderLabel=genderParam==='men'?'Men':genderParam==='women'?'Women':'';
   }
 
   function adminMessage(message, isError=false){const node=document.getElementById('admin-message');if(node){node.textContent=message;node.classList.toggle('is-error',isError);}}
-
+  let adminProductsAll = [];
+  let adminProductsPage = 1;
+  const ADMIN_PER_PAGE = 8;
+  function renderAdminProducts(){
+    const host = document.getElementById('admin-products'); if(!host) return;
+    const term = (document.getElementById('admin-product-search')?.value || '').trim().toLowerCase();
+    const filtered = adminProductsAll.filter(item => !term || `${item.name} ${categoryName(item.category)} ${item.tone} ${item.label} ${item.gender} ${item.description}`.toLowerCase().includes(term));
+    const pages = Math.max(1, Math.ceil(filtered.length / ADMIN_PER_PAGE));
+    if(adminProductsPage > pages) adminProductsPage = pages;
+    const start = (adminProductsPage - 1) * ADMIN_PER_PAGE;
+    const pageItems = filtered.slice(start, start + ADMIN_PER_PAGE);
+    const results = document.getElementById('admin-product-results');
+    if(results) results.textContent = `${filtered.length} of ${adminProductsAll.length} products`;
+    if(!adminProductsAll.length){
+      host.innerHTML = `<div class="admin-no-products"><h2>No products yet</h2><p>Add your first product to the store.</p></div>`;
+    } else if(!filtered.length){
+      host.innerHTML = `<div class="admin-no-products"><h2>No matching products</h2><p>Try a different search.</p></div>`;
+    } else {
+      host.innerHTML = `<div class="admin-products-table"><div class="admin-product-row admin-product-header"><span>PRODUCT</span><span>CATEGORY</span><span>PRICE</span><span>STOCK</span><span>ACTIONS</span></div>${pageItems.map(item=>`<div class="admin-product-row"><div class="admin-product-name"><img src="${safe(imageUrl(item.image,130))}" alt="" loading="lazy"><span>${safe(item.name)}<small>${safe(item.label)}</small></span></div><span class="admin-category-name">${safe(categoryName(item.category))}</span><span class="admin-price">${formatPrice(item.price)}</span><span class="admin-category-name">${Number(item.stock||0)}</span><div class="admin-row-actions"><button type="button" class="button button-outline admin-edit" data-edit-product="${safe(item.id)}">Edit</button><button type="button" class="button admin-delete" data-delete-product="${safe(item.id)}">Delete</button></div></div>`).join('')}</div>`;
+    }
+    const nav = document.getElementById('admin-product-pages');
+    if(nav){
+      if(pages <= 1){ nav.innerHTML = ''; }
+      else {
+        let html = `<button type="button" class="page-link" data-admin-page="${adminProductsPage-1}" ${adminProductsPage<=1?'disabled':''}>Prev</button>`;
+        for(let p = 1; p <= pages; p++) html += `<button type="button" class="page-link ${p===adminProductsPage?'active':''}" data-admin-page="${p}">${p}</button>`;
+        html += `<button type="button" class="page-link" data-admin-page="${adminProductsPage+1}" ${adminProductsPage>=pages?'disabled':''}>Next</button>`;
+        nav.innerHTML = html;
+      }
+    }
+  }
   async function renderAdmin(){
     const login=document.getElementById('admin-login');const dashboard=document.getElementById('admin-dashboard');if(!login||!dashboard)return;
     const setup=document.getElementById('admin-setup');
@@ -201,8 +231,9 @@ const genderLabel=genderParam==='men'?'Men':genderParam==='women'?'Women':'';
       login.classList.add('hidden');dashboard.classList.remove('hidden');
       const list=await adminRequest('/api/admin/products');products=list;window.LUXORA_PRODUCTS=list;
       const count=document.getElementById('admin-product-count');if(count)count.textContent=list.length;
-      const host=document.getElementById('admin-products');if(!host)return;
-      host.innerHTML=list.length?`<div class="admin-products-table"><div class="admin-product-row admin-product-header"><span>PRODUCT</span><span>CATEGORY</span><span>PRICE</span><span>STOCK</span><span>ACTIONS</span></div>${list.map(item=>`<div class="admin-product-row"><div class="admin-product-name"><img src="${safe(imageUrl(item.image,130))}" alt="" loading="lazy"><span>${safe(item.name)}<small>${safe(item.label)}</small></span></div><span class="admin-category-name">${safe(categoryName(item.category))}</span><span class="admin-price">${formatPrice(item.price)}</span><span class="admin-category-name">${Number(item.stock||0)}</span><div class="admin-row-actions"><button type="button" class="button button-outline admin-edit" data-edit-product="${safe(item.id)}">Edit</button><button type="button" class="button admin-delete" data-delete-product="${safe(item.id)}">Delete</button></div></div>`).join('')}</div>`:`<div class="admin-no-products"><h2>No products yet</h2><p>Add your first product to the store.</p></div>`;
+            adminProductsAll = list;
+      adminProductsPage = 1;
+      renderAdminProducts();
       orders=await adminRequest('/api/admin/orders');
       const orderCount=document.getElementById('admin-order-count');if(orderCount)orderCount.textContent=orders.length;
       renderAdminOrders();
@@ -285,6 +316,13 @@ const heading=document.getElementById('product-dialog-title');if(heading)heading
         await adminRequest(`/api/admin/messages/${encodeURIComponent(btn.dataset.deleteMessage)}`,{method:'DELETE'});
         await loadMessages();
       }catch(error){ alert(error.message); }
+    });
+        document.getElementById('admin-product-search')?.addEventListener('input', () => { adminProductsPage = 1; renderAdminProducts(); });
+    document.getElementById('admin-product-pages')?.addEventListener('click', event => {
+      const btn = event.target.closest('[data-admin-page]');
+      if(!btn || btn.disabled) return;
+      adminProductsPage = Number(btn.dataset.adminPage);
+      renderAdminProducts();
     });
     document.getElementById('admin-new-product')?.addEventListener('click',()=>openProductDialog());
     document.getElementById('product-dialog-close')?.addEventListener('click',()=>document.getElementById('product-dialog')?.close());

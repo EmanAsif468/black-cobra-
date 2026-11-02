@@ -8,6 +8,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { DatabaseSync } = require('node:sqlite');
+const pg = require('./lib/db');
+
+
 
 const ROOT = __dirname;
 const PUBLIC_ROOT = path.resolve(ROOT);
@@ -270,7 +273,15 @@ async function api(req, res, pathname, searchParams) {
   if (method === 'OPTIONS') return res.writeHead(204, { 'Allow': 'GET, POST, PUT, PATCH, DELETE, OPTIONS' }).end();
   if (method !== 'GET' && method !== 'HEAD') requireOrigin(req);
 
-  if (pathname === '/api/products' && method === 'GET') return send(res, 200, listProducts());
+    if (pathname === '/api/products' && method === 'GET') {
+    const rows = await pg.query('SELECT * FROM products ORDER BY created_at DESC, name');
+    return send(res, 200, rows.map(row => ({
+      id: row.id, name: row.name, category: row.category, price: row.price, label: row.label,
+      image: row.image, tone: row.tone, description: row.description, stock: row.stock,
+      gender: row.gender, sizes: JSON.parse(row.sizes || '{}'), sizeGuide: JSON.parse(row.size_guide || '{}'),
+      createdAt: row.created_at, updatedAt: row.updated_at,
+    })));
+  }
   if (pathname === '/api/admin/setup-status' && method === 'GET') {
     return send(res, 200, { configured: Boolean(db.prepare('SELECT 1 FROM settings WHERE key=?').get('admin_password')) });
   }

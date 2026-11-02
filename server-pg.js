@@ -291,9 +291,23 @@ async function api(req, res, pathname) {
       : ext === 'png' ? bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))
       : bytes.toString('ascii', 0, 4) === 'RIFF' && bytes.toString('ascii', 8, 12) === 'WEBP';
     if (!valid) return fail(res, 400, 'The image content does not match its file type.');
-    const filename = `${crypto.randomBytes(16).toString('hex')}.${ext}`;
-    fs.writeFileSync(path.join(UPLOAD_DIR, filename), bytes, { flag: 'wx' });
-    return send(res, 201, { image: `/assets/uploads/${filename}` });
+        const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
+    const apiKey = process.env.CLOUDINARY_API_KEY;
+    const apiSecret = process.env.CLOUDINARY_API_SECRET;
+    if (!cloudName || !apiKey || !apiSecret) return fail(res, 500, 'Photo upload is not configured yet.');
+    const timestamp = Math.floor(Date.now() / 1000);
+    const folder = 'luxora';
+    const signature = crypto.createHash('sha1').update(`folder=${folder}&timestamp=${timestamp}${apiSecret}`).digest('hex');
+    const form = new FormData();
+    form.append('file', `data:image/${match[1]};base64,${match[2]}`);
+    form.append('api_key', apiKey);
+    form.append('timestamp', String(timestamp));
+    form.append('folder', folder);
+    form.append('signature', signature);
+    const uploaded = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, { method: 'POST', body: form });
+    const data = await uploaded.json();
+    if (!uploaded.ok || !data.secure_url) return fail(res, 502, 'Photo upload failed. Check the Cloudinary settings.');
+    return send(res, 201, { image: data.secure_url });
   }
 
   // ---- Admin: products ----

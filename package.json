@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "LUXORA store with SQLite, customer accounts, inventory, COD checkout, and a password-protected admin",
+  "main": "server-pg.js",
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js"

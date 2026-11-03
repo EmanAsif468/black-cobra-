@@ -430,6 +430,12 @@ const heading=document.getElementById('product-dialog-title');if(heading)heading
     });
     renderAdmin();
   }
+    function waPhone(phone){
+    let digits = String(phone || '').replace(/\D/g, '');
+    if (digits.startsWith('00')) digits = digits.slice(2);
+    if (digits.startsWith('0')) digits = '92' + digits.slice(1);
+    return digits;
+  }
 
     async function loadMessages(){
     const host=document.getElementById('admin-messages'); if(!host) return;
@@ -437,7 +443,7 @@ const heading=document.getElementById('product-dialog-title');if(heading)heading
       const list=await adminRequest('/api/admin/messages');
       const unread=list.filter(m=>!m.isRead).length;
       const badge=document.getElementById('admin-unread-count'); if(badge) badge.textContent=unread?`(${unread} new)`:'';
-      host.innerHTML=list.length?list.map(m=>`<article class="admin-order ${m.isRead?'':'is-unread'}"><div class="admin-order-main"><div><span class="admin-order-id">${safe(m.subject||'No subject')}</span><span class="admin-order-meta">${safe(m.name)} · ${safe(m.email)}${m.phone?' · '+safe(m.phone):''} · ${new Date(m.createdAt).toLocaleString()}</span></div>${m.isRead?'':'<span class="status status-progress">New</span>'}</div><details class="admin-order-details" data-read-id="${safe(m.id)}"><summary>Read message</summary><div>${safe(m.message).replace(/\n/g,'<br>')}</div></details><a class="button button-outline" href="mailto:${safe(m.email)}?subject=${encodeURIComponent('Re: '+(m.subject||'Your message to LUXORA'))}&body=${encodeURIComponent('Hello '+m.name+',\n\n')}" style="margin-right:8px">Reply by email</a>${m.phone?`<a class="button button-outline" target="_blank" rel="noopener" href="https://wa.me/${safe(String(m.phone).replace(/\D/g,''))}?text=${encodeURIComponent('Hello '+m.name+', thank you for contacting LUXORA. ')}" style="margin-right:8px">Reply on WhatsApp</a>`:''}<button type="button" class="button admin-delete" data-delete-message="${safe(m.id)}">Delete</button></article>`).join(''):'<div class="admin-empty-orders"><h2>No messages yet</h2><p>Messages from the Contact page will appear here.</p></div>';
+          host.innerHTML=list.length?list.map(m=>`<article class="admin-order ${m.isRead?'':'is-unread'}"><div class="admin-order-main"><div><span class="admin-order-id">${safe(m.subject||'No subject')}</span><span class="admin-order-meta">${safe(m.name)} · ${safe(m.email)}${m.phone?' · '+safe(m.phone):''} · ${new Date(m.createdAt).toLocaleString()}</span></div>${m.isRead?'':'<span class="status status-progress">New</span>'}</div><details class="admin-order-details" data-read-id="${safe(m.id)}"><summary>Read message</summary><div>${safe(m.message).replace(/\n/g,'<br>')}</div></details><a class="button button-outline" href="mailto:${safe(m.email)}?subject=${encodeURIComponent('Re: '+(m.subject||'Your message to LUXORA'))}&body=${encodeURIComponent('Hello '+m.name+',\n\n')}" style="margin-right:8px">Reply by email</a>${m.phone?`<a class="button button-outline" target="_blank" rel="noopener" href="https://wa.me/${safe(waPhone(m.phone))}?text=${encodeURIComponent('Hello '+m.name+', thank you for contacting LUXORA. ')}" style="margin-right:8px">Reply on WhatsApp</a>`:''} <button type="button" class="button admin-delete" data-delete-message="${safe(m.id)}">Delete</button></article>`).join(''):'<div class="admin-empty-orders"><h2>No messages yet</h2><p>Messages from the Contact page will appear here.</p></div>';
     }catch(error){ host.innerHTML=`<p class="admin-feedback">${safe(error.message)}</p>`; }
   }
 

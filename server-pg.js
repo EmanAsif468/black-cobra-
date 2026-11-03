@@ -479,6 +479,24 @@ async function api(req, res, pathname) {
     if (!session) return fail(res, 401, 'Please sign in first.');
     return send(res, 200, { ok: true, user: { name: session.name, email: session.email, isMember: Number(session.is_member) === 1 } });
   }
+    if (pathname === '/api/customer/reset' && method === 'POST') {
+    limit(req, 'customer-reset', 5);
+    const body = await readBody(req);
+    const email = String(body.email || '').trim().toLowerCase();
+    const code = String(body.code || '').trim();
+    const newPassword = String(body.password || '');
+    if (newPassword.length < 10 || newPassword.length > 200) return fail(res, 400, 'Choose a new password with at least 10 characters.');
+    const row = await pg.one('SELECT value FROM settings WHERE key=$1', ['cust_reset:' + email]);
+    const reset = row ? JSON.parse(row.value) : null;
+    if (!reset || new Date(reset.expires) < new Date() || !passwordsMatch(code, reset.salt, reset.hash)) {
+      return fail(res, 401, 'The code is wrong or has expired. WhatsApp us to get a new code.');
+    }
+    const credentials = hashPassword(newPassword);
+    await pg.run('UPDATE customers SET password_salt=$1, password_hash=$2 WHERE email=$3', [credentials.salt, credentials.hash, email]);
+    await pg.run('DELETE FROM settings WHERE key=$1', ['cust_reset:' + email]);
+    await pg.run('DELETE FROM sessions WHERE customer_id IN (SELECT id FROM customers WHERE email=$1)', [email]);
+    return send(res, 200, { ok: true });
+  }
   if (pathname === '/api/customer/logout' && method === 'POST') {
     await clearSession(req, res, 'customer');
     return send(res, 200, { ok: true });

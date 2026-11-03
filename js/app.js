@@ -220,6 +220,41 @@ const genderLabel=genderParam==='men'?'Men':genderParam==='women'?'Women':'';
       }
     }
   }
+    function renderAdminSummary(){
+    const cards=document.getElementById('admin-summary-cards'); if(!cards) return;
+    const today=new Date().toDateString();
+    const todayOrders=orders.filter(o=>new Date(o.createdAt).toDateString()===today).length;
+    const sales=orders.filter(o=>o.status!=='Cancelled').reduce((s,o)=>s+Number(o.total||0),0);
+    const pending=orders.filter(o=>o.paymentStatus==='Awaiting payment').length;
+    const lowList=adminProductsAll.flatMap(item=>{
+      const sizes=item.sizes||{};
+      const rows=[];
+      if(Object.keys(sizes).length){
+        Object.entries(sizes).forEach(([size,qty])=>{
+          if(Number(qty)===0) rows.push(`${item.name} (${size}): sold out`);
+          else if(Number(qty)<=2) rows.push(`${item.name} (${size}): ${qty} left`);
+        });
+      } else if(Number(item.stock||0)<=2) rows.push(`${item.name}: ${item.stock||0} left`);
+      return rows;
+    });
+    cards.innerHTML=`
+      <article><span>TODAY'S ORDERS</span><strong>${todayOrders}</strong><small>Placed today</small></article>
+      <article><span>TOTAL SALES</span><strong>${formatPrice(sales)}</strong><small>Excluding cancelled</small></article>
+      <article><span>PENDING PAYMENTS</span><strong>${pending}</strong><small>Awaiting payment</small></article>
+      <article><span>LOW STOCK</span><strong>${lowList.length}</strong><small>2 or fewer left</small></article>`;
+    const seenKey='luxora-admin-orders-seen';
+    if(!localStorage.getItem(seenKey)) localStorage.setItem(seenKey,new Date().toISOString());
+    const seenAt=new Date(localStorage.getItem(seenKey));
+    const newOnes=orders.filter(o=>new Date(o.createdAt)>seenAt);
+    const newBox=document.getElementById('admin-new-orders');
+    if(newBox) newBox.innerHTML=newOnes.length
+      ? `<strong>${newOnes.length} new order(s):</strong> ${newOnes.slice(0,5).map(o=>safe(o.id)).join(', ')} <button type="button" class="button button-outline" id="admin-mark-seen">Mark as seen</button>`
+      : '';
+    const lowBox=document.getElementById('admin-low-stock');
+    if(lowBox) lowBox.innerHTML=lowList.length
+      ? `<p class="admin-feedback is-error"><strong>Low stock:</strong> ${lowList.map(t=>safe(t)).join(' · ')}</p>`
+      : '<p class="admin-feedback">Stock is fine for all products.</p>';
+  }
   async function renderAdmin(){
     const login=document.getElementById('admin-login');const dashboard=document.getElementById('admin-dashboard');if(!login||!dashboard)return;
     const setup=document.getElementById('admin-setup');
@@ -237,6 +272,7 @@ const genderLabel=genderParam==='men'?'Men':genderParam==='women'?'Women':'';
       orders=await adminRequest('/api/admin/orders');
       const orderCount=document.getElementById('admin-order-count');if(orderCount)orderCount.textContent=orders.length;
       renderAdminOrders();
+            renderAdminSummary();
             loadMessages();
     }catch(error){
       dashboard.classList.add('hidden');login.classList.remove('hidden');
@@ -316,6 +352,11 @@ const heading=document.getElementById('product-dialog-title');if(heading)heading
         await adminRequest(`/api/admin/messages/${encodeURIComponent(btn.dataset.deleteMessage)}`,{method:'DELETE'});
         await loadMessages();
       }catch(error){ alert(error.message); }
+    });
+        document.getElementById('admin-summary')?.addEventListener('click', event => {
+      if(!event.target.closest('#admin-mark-seen')) return;
+      localStorage.setItem('luxora-admin-orders-seen', new Date().toISOString());
+      renderAdminSummary();
     });
         document.getElementById('admin-product-search')?.addEventListener('input', () => { adminProductsPage = 1; renderAdminProducts(); });
     document.getElementById('admin-product-pages')?.addEventListener('click', event => {

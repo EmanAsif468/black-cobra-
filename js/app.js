@@ -289,6 +289,21 @@ const genderLabel=genderParam==='men'?'Men':genderParam==='women'?'Women':'';
       (!term||`${o.id} ${o.customerName} ${o.email} ${o.phone} ${o.city}`.toLowerCase().includes(term))
     );
   }
+    function exportOrdersCsv(){
+    const rows=[['Order ID','Date','Customer','Email','Phone','City','Address','Items','Subtotal','Delivery','Member discount','Total','Status','Payment method','Payment status','Transaction ID']];
+    orders.forEach(o=>rows.push([
+      o.id, new Date(o.createdAt).toLocaleString(), o.customerName, o.email, o.phone, o.city, o.address,
+      o.items.map(i=>`${i.name}${i.size?' ('+i.size+')':''} x${i.quantity}`).join('; '),
+      o.subtotal, o.deliveryFee, o.memberDiscount, o.total, o.status, o.paymentMethod, o.paymentStatus, o.transactionId||''
+    ]));
+    const csv=rows.map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\r\n');
+    const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download=`luxora-orders-${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
 
     function renderAdminOrders(){
     const host=document.getElementById('admin-orders');if(!host)return;
@@ -384,6 +399,7 @@ const heading=document.getElementById('product-dialog-title');if(heading)heading
       panel.classList.toggle('hidden');
       if(!panel.classList.contains('hidden')) panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
+        document.getElementById('admin-export-orders')?.addEventListener('click', exportOrdersCsv);
     document.getElementById('admin-new-product')?.addEventListener('click',()=>openProductDialog());
     document.getElementById('product-dialog-close')?.addEventListener('click',()=>document.getElementById('product-dialog')?.close());
     document.getElementById('product-dialog-cancel')?.addEventListener('click',()=>document.getElementById('product-dialog')?.close());

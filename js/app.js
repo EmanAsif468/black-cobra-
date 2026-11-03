@@ -378,6 +378,12 @@ const heading=document.getElementById('product-dialog-title');if(heading)heading
         ['admin-order-search','admin-order-status-filter','admin-order-payment-filter'].forEach(id=>{
       document.getElementById(id)?.addEventListener(id==='admin-order-search'?'input':'change',()=>renderAdminOrders());
     });
+        document.getElementById('admin-toggle-password')?.addEventListener('click', () => {
+      const panel = document.getElementById('admin-password-panel');
+      if(!panel) return;
+      panel.classList.toggle('hidden');
+      if(!panel.classList.contains('hidden')) panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
     document.getElementById('admin-new-product')?.addEventListener('click',()=>openProductDialog());
     document.getElementById('product-dialog-close')?.addEventListener('click',()=>document.getElementById('product-dialog')?.close());
     document.getElementById('product-dialog-cancel')?.addEventListener('click',()=>document.getElementById('product-dialog')?.close());

@@ -9,6 +9,7 @@
     let selectedSize = '';
   let wishlist = getJSON(WISH_KEY, []);
   let orders = [];
+    let isMemberNow = false;
   let toastTimer;
 
   const imageUrl = (image, width=900) => (/^https:\/\//i.test(String(image||'')) || String(image||'').startsWith('/assets/uploads/')) ? image : `https://images.unsplash.com/${image}?auto=format&fit=crop&w=${width}&q=86`;
@@ -25,7 +26,7 @@
     link.innerHTML='<svg viewBox="0 0 24 24" width="30" height="30" fill="#fff" aria-hidden="true"><path d="M20.5 3.5A11.8 11.8 0 0 0 12 0C5.4 0 .1 5.3.1 11.9c0 2.1.5 4.1 1.6 5.9L0 24l6.3-1.6a11.9 11.9 0 0 0 5.7 1.5c6.6 0 11.9-5.3 11.9-11.9 0-3.2-1.2-6.2-3.4-8.5zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4a9.9 9.9 0 0 1-1.5-5.3C2.2 6.4 6.5 2.1 12 2.1c2.6 0 5.1 1 7 2.9a9.8 9.8 0 0 1 2.9 7c0 5.5-4.4 9.8-9.9 9.8zm5.4-7.3c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.2-.4-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.2-.3-.3-.6-.4z"/></svg>';
     document.body.append(link);
   }
-    const memberPrice = value => Math.round(Number(value) * .85 / 100) * 100;
+   const memberPrice = value => Math.round(Number(value) * .95 / 100) * 100; 
   const titleCase = value => String(value || '').replaceAll('-', ' ').replace(/\b\w/g, letter => letter.toUpperCase());
   const productById = id => products.find(item => item.id === id);
   const safe = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -51,7 +52,7 @@
     host.innerHTML=`<footer class="site-footer"><div class="wrap"><div class="footer-main"><div class="footer-brand"><a class="brand" href="index.html"><img class="brand-logo" src="assets/loggo.jpeg" alt="LUXORA logo"><span><span class="brand-name">LUXORA</span><span class="brand-sub">CONSIDERED LIVING</span></span></a><p>A quieter kind of statement. Thoughtful pieces for the life you already live.</p></div>
       <div class="footer-col"><h3>Explore</h3><a href="shop.html?gender=women">Women</a><a href="shop.html?gender=men">Men</a><a href="shop.html">Shop all</a><a href="shop.html?sort=newest">New arrivals</a><a href="index.html#categories">Categories</a><a href="membership.html">The Circle</a></div>
       <div class="footer-col"><h3>Your edit</h3><a href="account.html">Your account</a><a href="wishlist.html">Wishlist</a><a href="cart.html">Shopping bag</a><a href="membership.html#join">Membership preview</a></div>
-      <div class="footer-col"><h3>Follow the edit</h3><a href="${WHATSAPP_URL}" target="_blank" rel="noopener">WhatsApp us ↗</a><a class="social-placeholder" href="#instagram-handle-pending" data-demo="Instagram handle placeholder — add your handle"><span>Instagram</span><span>HANDLE PENDING ↗</span></a><a class="social-placeholder" href="#tiktok-handle-pending" data-demo="TikTok handle placeholder — add your handle"><span>TikTok</span><span>HANDLE PENDING ↗</span></a></div></div>
+      <div class="footer-col"><h3>Follow the edit</h3><div class="social-icons" style="display:flex;gap:16px;align-items:center;margin-top:8px"><a href="${WHATSAPP_URL}" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#25D366"/><path d="M12 5a7 7 0 0 0-6.1 10.4L5 19l3.7-.9A7 7 0 1 0 12 5z" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></a><a href="#" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><defs><linearGradient id="ig-grad" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset="0.5" stop-color="#d62976"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs><rect x="2" y="2" width="20" height="20" rx="6" fill="url(#ig-grad)"/><rect x="5.5" y="5.5" width="13" height="13" rx="4" fill="none" stroke="#fff" stroke-width="1.6"/><circle cx="12" cy="12" r="3.2" fill="none" stroke="#fff" stroke-width="1.6"/><circle cx="16.2" cy="7.8" r="0.9" fill="#fff"/></svg></a><a href="#" target="_blank" rel="noopener" aria-label="TikTok" title="TikTok"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="#000"/><path d="M13.5 6v8.2a2.6 2.6 0 1 1-2.6-2.6" fill="none" stroke="#25F4EE" stroke-width="1.8" stroke-linecap="round" transform="translate(-0.6,-0.6)"/><path d="M13.5 6v8.2a2.6 2.6 0 1 1-2.6-2.6" fill="none" stroke="#FE2C55" stroke-width="1.8" stroke-linecap="round" transform="translate(0.6,0.6)"/><path d="M13.5 6v8.2a2.6 2.6 0 1 1-2.6-2.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg></a><a href="#" target="_blank" rel="noopener" aria-label="Pinterest" title="Pinterest"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#E60023"/><text x="12" y="16.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#fff">P</text></svg></a></div>
       <div class="footer-bottom"><span>© 2026 LUXORA STUDIO</span><a href="privacy.html">Privacy policy</a><span>Member pricing shown is illustrative. Checkout currently supports cash on delivery.</span></div></div></footer>`;
      
   }
@@ -65,7 +66,7 @@
   function productCard(item){
     const loved=wishlist.includes(item.id);
     const stock=Number(item.stock ?? 0); const unavailable=stock<1;
-    return `<article class="product-card ${unavailable?'is-out-of-stock':''}" data-product-id="${safe(item.id)}"><div class="product-visual"><a href="product.html?id=${encodeURIComponent(item.id)}" aria-label="View ${safe(item.name)}"><img src="${safe(imageUrl(item.image,760))}" alt="${safe(item.name)} in ${safe(item.tone)}" loading="lazy"><span class="product-label">${unavailable?'Sold out':safe(item.label)}</span></a><button class="heart-button ${loved?'is-active':''}" type="button" data-wishlist="${safe(item.id)}" aria-label="${loved?'Remove':'Add'} ${safe(item.name)} ${loved?'from':'to'} wishlist">${loved?'♥':'♡'}</button><button class="quick-add" type="button" data-add="${safe(item.id)}" ${unavailable?'disabled':''}>${unavailable?'Sold out':`Quick add · ${formatPrice(item.price)}`}</button></div><div class="product-info"><div class="product-meta"><h3 class="product-name"><a href="product.html?id=${encodeURIComponent(item.id)}">${safe(item.name)}</a></h3><span class="product-category">${safe(categoryName(item.category))} · ${unavailable?'Out of stock':`${stock} available`}</span></div><div class="product-prices"><span class="regular-price">${formatPrice(item.price)}</span><span class="member-price">${formatPrice(memberPrice(item.price))}</span></div><span class="member-tag">Illustrative member price · 15% example</span></div></article>`;
+    return `<article class="product-card ${unavailable?'is-out-of-stock':''}" data-product-id="${safe(item.id)}"><div class="product-visual"><a href="product.html?id=${encodeURIComponent(item.id)}" aria-label="View ${safe(item.name)}"><img src="${safe(imageUrl(item.image,760))}" alt="${safe(item.name)} in ${safe(item.tone)}" loading="lazy"><span class="product-label">${unavailable?'Sold out':safe(item.label)}</span></a><button class="heart-button ${loved?'is-active':''}" type="button" data-wishlist="${safe(item.id)}" aria-label="${loved?'Remove':'Add'} ${safe(item.name)} ${loved?'from':'to'} wishlist">${loved?'♥':'♡'}</button><button class="quick-add" type="button" data-add="${safe(item.id)}" ${unavailable?'disabled':''}>${unavailable?'Sold out':`Quick add · ${formatPrice(item.price)}`}</button></div><div class="product-info"><div class="product-meta"><h3 class="product-name"><a href="product.html?id=${encodeURIComponent(item.id)}">${safe(item.name)}</a></h3><span class="product-category">${safe(categoryName(item.category))} · ${unavailable?'Out of stock':`${stock} available`}</span></div><div class="product-prices"><span class="regular-price">${formatPrice(item.price)}</span>${isMemberNow?`<span class="member-price">${formatPrice(memberPrice(item.price))}</span>`:''}</div>${isMemberNow?'<span class="member-tag">Member price applied</span>':'<span class="member-tag">Join the Circle for member price</span>'}</span></div></article>`;
   }
 
   function categoryName(id){ const found=categories.find(item=>item.id===id); return found?found.name:titleCase(id); }
@@ -154,7 +155,7 @@ const genderLabel=genderParam==='men'?'Men':genderParam==='women'?'Women':'';
     document.title=`${item.name} — LUXORA`;
     const secondary=products.find(other=>other.category===item.category&&other.id!==item.id);
     host.innerHTML=`<div class="product-gallery"><div class="product-main-image"><img src="${safe(imageUrl(item.image,1200))}" alt="${safe(item.name)} — ${safe(item.tone)}" fetchpriority="high"></div><div class="product-thumb"><img src="${safe(imageUrl(secondary?.image||item.image,650))}" alt="${safe(item.name)} detail view" loading="lazy"></div><div class="product-thumb"><img src="${safe(imageUrl('photo-1529139574466-a303027c1d8b',650))}" alt="LUXORA styling inspiration" loading="lazy"></div></div>
-    <div class="detail-info"><span class="eyebrow">${safe(item.label)} · LUXORA STUDIO</span><h1>${safe(item.name)}</h1><span class="detail-category">${item.gender==='men'?'Men':'Women'} / ${safe(categoryName(item.category))} / ${safe(item.tone)} · ${Number(item.stock||0)} available</span>${sizesHtml}${sizeGuideHtml}<div class="detail-price-row"><span class="regular-price">${formatPrice(item.price)}</span><span class="member-price">${formatPrice(memberPrice(item.price))}</span></div><p class="discount-note">Illustrative Circle member price · sample 15% reduction</p><hr class="detail-rule"><p class="detail-description">${safe(item.description)}</p><div class="detail-quantity"><button type="button" data-quantity="minus" aria-label="Decrease quantity">−</button><span id="detail-qty">1</span><button type="button" data-quantity="plus" aria-label="Increase quantity">+</button></div><div class="detail-actions"><button type="button" class="button button-dark" data-add-detail="${safe(item.id)}" ${Number(item.stock||0)<1?'disabled':''}>${Number(item.stock||0)<1?'Sold out':'Add to bag <span>↗</span>'}</button><button type="button" class="detail-heart ${wishlist.includes(item.id)?'is-active':''}" data-wishlist="${safe(item.id)}" aria-label="Toggle wishlist">${wishlist.includes(item.id)?'♥':'♡'}</button></div><p class="delivery-note"><span>◇</span><span>Cash on delivery · Free delivery on orders over PKR 18,000; PKR 300 below.</span></p><hr class="detail-rule"><p class="detail-description" id="size-info"><strong>Good to know</strong><br>Product materials, fit, availability, and specifications are supplied by the store owner. Please check product details before ordering.</p></div>`;
+    <div class="detail-info"><span class="eyebrow">${safe(item.label)} · LUXORA STUDIO</span><h1>${safe(item.name)}</h1><span class="detail-category">${item.gender==='men'?'Men':'Women'} / ${safe(categoryName(item.category))} / ${safe(item.tone)} · ${Number(item.stock||0)} available</span>${sizesHtml}${sizeGuideHtml}<div class="detail-price-row"><span class="regular-price">${formatPrice(item.price)}</span>${isMemberNow?`<span class="member-price">${formatPrice(memberPrice(item.price))}</span>`:''}</div><p class="discount-note">${isMemberNow?'Member price applied':'Join the Circle to get member price'}</p><hr class="detail-rule"><p class="detail-description">${safe(item.description)}</p><div class="detail-quantity"><button type="button" data-quantity="minus" aria-label="Decrease quantity">−</button><span id="detail-qty">1</span><button type="button" data-quantity="plus" aria-label="Increase quantity">+</button></div><div class="detail-actions"><button type="button" class="button button-dark" data-add-detail="${safe(item.id)}" ${Number(item.stock||0)<1?'disabled':''}>${Number(item.stock||0)<1?'Sold out':'Add to bag <span>↗</span>'}</button><button type="button" class="detail-heart ${wishlist.includes(item.id)?'is-active':''}" data-wishlist="${safe(item.id)}" aria-label="Toggle wishlist">${wishlist.includes(item.id)?'♥':'♡'}</button></div><p class="delivery-note"><span>◇</span><span>Cash on delivery · Free delivery on orders over PKR 18,000; PKR 300 below.</span></p><hr class="detail-rule"><p class="detail-description" id="size-info"><strong>Good to know</strong><br>Product materials, fit, availability, and specifications are supplied by the store owner. Please check product details before ordering.</p></div>`;
     const related=document.getElementById('related-products'); if(related) related.innerHTML=products.filter(p=>p.category===item.category&&p.id!==item.id).concat(products.filter(p=>p.category!==item.category)).slice(0,4).map(productCard).join('');
   }
 
@@ -304,6 +305,13 @@ const genderLabel=genderParam==='men'?'Men':genderParam==='women'?'Women':'';
     a.click();
     URL.revokeObjectURL(a.href);
   }
+    async function renderAdminMembership(){
+    const host=document.getElementById('admin-membership-list'); if(!host) return;
+    const list=await adminRequest('/api/admin/membership-requests');
+    host.innerHTML=list.length
+      ? list.map(r=>`<article class="admin-order"><div class="admin-order-main"><div><span class="admin-order-id">${safe(r.name)}</span><span class="admin-order-meta">${safe(r.email)} · Transaction ID: ${safe(r.transactionId)} · ${new Date(r.createdAt).toLocaleString()}</span></div><span class="status ${r.status==='Approved'?'status-done':r.status==='Rejected'?'status-cancelled':'status-progress'}">${safe(r.status)}</span></div>${r.status==='Pending'?`<button type="button" class="button button-dark" data-membership-decision="${r.id}" data-status="Approved" style="margin-right:8px">Approve</button><button type="button" class="button button-outline" data-membership-decision="${r.id}" data-status="Rejected">Reject</button>`:''}</article>`).join('')
+      : '<div class="admin-empty-orders"><h2>No membership requests</h2><p>Requests from customers will appear here.</p></div>';
+  }
 
     function renderAdminOrders(){
     const host=document.getElementById('admin-orders');if(!host)return;
@@ -357,6 +365,18 @@ const heading=document.getElementById('product-dialog-title');if(heading)heading
     document.getElementById('admin-tab-products')?.addEventListener('click',()=>setAdminTab('products'));
     document.getElementById('admin-tab-orders')?.addEventListener('click',()=>setAdminTab('orders'));
     document.getElementById('admin-tab-messages')?.addEventListener('click',()=>setAdminTab('messages'));
+          document.getElementById('admin-membership-list')?.addEventListener('click', async event => {
+      const btn = event.target.closest('[data-membership-decision]');
+      if(!btn) return;
+      const feedback = document.getElementById('admin-membership-message');
+      try{
+        await adminRequest(`/api/admin/membership-requests/${btn.dataset.membershipDecision}`, { method:'PATCH', body: JSON.stringify({ status: btn.dataset.status }) });
+        feedback.textContent = `Request ${btn.dataset.status.toLowerCase()}.`;
+        renderAdminMembership();
+      }catch(error){ feedback.textContent = error.message; }
+    });    
+    document.getElementById('admin-tab-membership')?.addEventListener('click',()=>setAdminTab('membership'));
+   
     document.getElementById('admin-messages')?.addEventListener('toggle', async event=>{
       const details=event.target;
       if(!details.open||!details.dataset.readId) return;
@@ -463,16 +483,16 @@ const heading=document.getElementById('product-dialog-title');if(heading)heading
     }catch(error){ host.innerHTML=`<p class="admin-feedback">${safe(error.message)}</p>`; }
   }
 
-  function setAdminTab(tab){
-    const tabs={products:'admin-tab-products',orders:'admin-tab-orders',messages:'admin-tab-messages'};
-    const panels={products:'admin-products-panel',orders:'admin-orders-panel',messages:'admin-messages-panel'};
+    function setAdminTab(tab){
+    const tabs={products:'admin-tab-products',orders:'admin-tab-orders',messages:'admin-tab-messages',membership:'admin-tab-membership'};
+    const panels={products:'admin-products-panel',orders:'admin-orders-panel',messages:'admin-messages-panel',membership:'admin-membership-panel'};
     Object.keys(tabs).forEach(key=>{
       document.getElementById(tabs[key])?.classList.toggle('active',key===tab);
       document.getElementById(panels[key])?.classList.toggle('hidden',key!==tab);
     });
     if(tab==='messages') loadMessages();
+    if(tab==='membership') renderAdminMembership();
   }
-
   function setAccountMode(mode){
     const login=document.getElementById('customer-login-form');const signup=document.getElementById('customer-signup-form');
     login?.classList.toggle('hidden',mode!=='login');signup?.classList.toggle('hidden',mode!=='signup');
@@ -536,10 +556,10 @@ if (emailField) emailField.value = session.user.email;
     if(!items.length){host.innerHTML='<div class="checkout-empty"><h2>Your bag is empty.</h2><p>Add a piece to your bag before checkout.</p><a class="button button-dark" href="shop.html">Browse the collection <span>↗</span></a></div>';return;}
     const total=items.reduce((sum,x)=>sum+productById(x.id).price*x.quantity,0);
       
-    const memberDiscount=session.user.isMember?Math.round(total*0.15):0;
+    const memberDiscount=session.user.isMember?Math.round(total*0.5):0;
     const discountedTotal=total-memberDiscount;
     const delivery=discountedTotal>=18000?0:300;
-        const summary=document.getElementById('checkout-summary');if(summary)summary.innerHTML=`<h2>Order summary</h2><div class="checkout-items">${items.map(x=>{const item=productById(x.id);return `<div class="checkout-item"><span>${safe(item.name)}${x.size?' ('+safe(x.size)+')':''} × ${x.quantity}</span><span>${formatPrice(item.price*x.quantity)}</span></div>`;}).join('')}</div><div class="summary-line"><span>Items subtotal</span><span>${formatPrice(total)}</span></div>${memberDiscount?`<div class="summary-line"><span>Member discount (15%)</span><span>− ${formatPrice(memberDiscount)}</span></div>`:''}<div class="summary-line"><span>Delivery</span><span>${delivery?formatPrice(delivery):'Free'}</span></div><div class="summary-line summary-total"><span>Order total</span><span>${formatPrice(discountedTotal+delivery)}</span></div><p class="checkout-note">Cash on delivery. Delivery is free over PKR 18,000; otherwise PKR 300.</p>`;if(summary)summary.innerHTML=`<h2>Order summary</h2><div class="checkout-items">${items.map(x=>{const item=productById(x.id);return `<div class="checkout-item"><span>${safe(item.name)}${x.size?' ('+safe(x.size)+')':''} × ${x.quantity}</span><span>${formatPrice(item.price*x.quantity)}</span></div>`;}).join('')}</div><div class="summary-line"><span>Items subtotal</span><span>${formatPrice(total)}</span></div> ${memberDiscount?`<div class="summary-line"><span>Member discount (15%)</span><span>${formatPrice(memberDiscount)}</span></div>`:''}<div class="summary-line"><span>Delivery</span><span>${delivery?formatPrice(delivery):'Free'}</span></div><div class="summary-line summary-total"><span>Order total</span><span>${formatPrice(discountedTotal+delivery)}</span></div><p class="checkout-note">Cash on delivery. Delivery is free over PKR 18,000; otherwise PKR 300.</p>`;
+        const summary=document.getElementById('checkout-summary');if(summary)summary.innerHTML=`<h2>Order summary</h2><div class="checkout-items">${items.map(x=>{const item=productById(x.id);return `<div class="checkout-item"><span>${safe(item.name)}${x.size?' ('+safe(x.size)+')':''} × ${x.quantity}</span><span>${formatPrice(item.price*x.quantity)}</span></div>`;}).join('')}</div><div class="summary-line"><span>Items subtotal</span><span>${formatPrice(total)}</span></div>${memberDiscount?`<div class="summary-line"><span>Member discount (5%)</span><span>− ${formatPrice(memberDiscount)}</span></div>`:''}<div class="summary-line"><span>Delivery</span><span>${delivery?formatPrice(delivery):'Free'}</span></div><div class="summary-line summary-total"><span>Order total</span><span>${formatPrice(discountedTotal+delivery)}</span></div><p class="checkout-note">Cash on delivery. Delivery is free over PKR 18,000; otherwise PKR 300.</p>`;if(summary)summary.innerHTML=`<h2>Order summary</h2><div class="checkout-items">${items.map(x=>{const item=productById(x.id);return `<div class="checkout-item"><span>${safe(item.name)}${x.size?' ('+safe(x.size)+')':''} × ${x.quantity}</span><span>${formatPrice(item.price*x.quantity)}</span></div>`;}).join('')}</div><div class="summary-line"><span>Items subtotal</span><span>${formatPrice(total)}</span></div> ${memberDiscount?`<div class="summary-line"><span>Member discount (5%)</span><span>${formatPrice(memberDiscount)}</span></div>`:''}<div class="summary-line"><span>Delivery</span><span>${delivery?formatPrice(delivery):'Free'}</span></div><div class="summary-line summary-total"><span>Order total</span><span>${formatPrice(discountedTotal+delivery)}</span></div><p class="checkout-note">Cash on delivery. Delivery is free over PKR 18,000; otherwise PKR 300.</p>`;
     
         const paymentInputs = document.querySelectorAll('input[name="paymentMethod"]');
     const mobileBox = document.getElementById('mobile-payment-box');
@@ -693,6 +713,7 @@ if (emailField) emailField.value = session.user.email;
         initSplash();
     if(window.LUXORA_PRODUCTS_READY)await window.LUXORA_PRODUCTS_READY;
     products=window.LUXORA_PRODUCTS||[];
+        try{ const s=await adminRequest('/api/customer/session'); isMemberNow=!!(s.user&&s.user.isMember); }catch(_){ isMemberNow=false; }
       
     renderHeader();renderFooter();updateCounts();bindGlobal();
         renderWhatsAppButton();

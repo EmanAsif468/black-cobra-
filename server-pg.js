@@ -497,6 +497,50 @@ async function api(req, res, pathname) {
     await pg.run('DELETE FROM sessions WHERE customer_id IN (SELECT id FROM customers WHERE email=$1)', [email]);
     return send(res, 200, { ok: true });
   }
+    if (pathname === '/api/admin/membership-requests' && method === 'GET') {
+    await requireAdmin(req);
+    const rows = await pg.query(
+      `SELECT r.id, r.status, r.transaction_id AS "transactionId", r.created_at AS "createdAt", r.decided_at AS "decidedAt",
+              c.id AS "customerId", c.name, c.email, c.is_member AS "isMember"
+       FROM membership_requests r JOIN customers c ON c.id = r.customer_id
+       ORDER BY r.id DESC`
+    );
+    return send(res, 200, rows.map(row => ({ ...row, isMember: Number(row.isMember) === 1 })));
+  }
+  const membershipDecisionMatch = /^\/api\/admin\/membership-requests\/(\d+)$/.exec(pathname);
+  if (membershipDecisionMatch && method === 'PATCH') {
+    await requireAdmin(req);
+    const body = await readBody(req);
+    const decision = String(body.status || '');
+    if (!['Approved', 'Rejected'].includes(decision)) return fail(res, 400, 'Choose Approved or Rejected.');
+    const request = await pg.one('SELECT * FROM membership_requests WHERE id=$1', [Number(membershipDecisionMatch[1])]);
+    if (!request) return fail(res, 404, 'That request was not found.');
+    await pg.run('UPDATE membership_requests SET status=$1, decided_at=$2 WHERE id=$3', [decision, now(), request.id]);
+    await pg.run('UPDATE customers SET is_member=$1 WHERE id=$2', [decision === 'Approved' ? 1 : 0, request.customer_id]);
+    return send(res, 200, { ok: true });
+  }
+     if (pathname === '/api/customer/membership' && method === 'POST') {
+    const session = await requireCustomer(req);
+    const body = await readBody(req);
+    const transactionId = String(body.transactionId || '').trim().slice(0, 60);
+    if (!transactionId) return fail(res, 400, 'Please enter your Easypaisa or JazzCash transaction ID.');
+    if (session.is_member === 1) return fail(res, 409, 'You are already a member.');
+    const pending = await pg.one("SELECT id FROM membership_requests WHERE customer_id=$1 AND status='Pending'", [session.customer_id]);
+    if (pending) return fail(res, 409, 'Your membership request is already pending review.');
+    await pg.run(
+      'INSERT INTO membership_requests(customer_id,transaction_id,status,created_at) VALUES($1,$2,$3,$4)',
+      [session.customer_id, transactionId, 'Pending', now()]
+    );
+    return send(res, 201, { ok: true, status: 'Pending' });
+  }
+  if (pathname === '/api/customer/membership' && method === 'GET') {
+    const session = await requireCustomer(req);
+    const row = await pg.one(
+      'SELECT status, transaction_id AS "transactionId", created_at AS "createdAt" FROM membership_requests WHERE customer_id=$1 ORDER BY id DESC LIMIT 1',
+      [session.customer_id]
+    );
+    return send(res, 200, { isMember: session.is_member === 1, request: row || null });
+  }
   if (pathname === '/api/customer/logout' && method === 'POST') {
     await clearSession(req, res, 'customer');
     return send(res, 200, { ok: true });
@@ -548,7 +592,7 @@ async function api(req, res, pathname) {
         subtotal += product.price * quantity;
         items.push({ product, quantity, size });
       }
-      const memberDiscount = Number(session.is_member) === 1 ? Math.round(subtotal * 0.15) : 0;
+      const memberDiscount = Number(session.is_member) === 1 ? Math.round(subtotal * 0.05) : 0;
       const discountedSubtotal = subtotal - memberDiscount;
       const deliveryFee = discountedSubtotal >= 18000 ? 0 : 300;
       const total = discountedSubtotal + deliveryFee;

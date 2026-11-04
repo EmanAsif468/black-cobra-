@@ -12,3 +12,33 @@
 .size-guide-grid .sg-head{font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:#66675f}
 .size-guide-grid .sg-row span{font-size:11px}
 .size-guide-grid input{width:100%;padding:8px;border:1px solid #d6d5ce;font:inherit;font-size:11px}
+.size-guide-grid { display: block; }
+.size-guide-grid .sg-head,
+.size-guide-grid .sg-row {
+  display: grid;
+  grid-template-columns: 60px 1fr 1fr 1fr;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.size-guide-grid .sg-head span {
+  font-size: 9px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #85867f;
+}
+.size-guide-grid .sg-row input {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid #d6d5ce;
+  font: inherit;
+  font-size: 12px;
+}
+.size-guide-grid .sg-head,
+.size-guide-grid .sg-row { grid-template-columns: 50px 1fr 1fr 1fr 1fr; }
+.size-guide-grid[data-kind="bottom"] .sg-head,
+.size-guide-grid[data-kind="bottom"] .sg-row { grid-template-columns: 50px 1fr 1fr; }
+.size-guide-grid[data-kind="top"] [data-measure="waist"],
+.size-guide-grid[data-kind="bottom"] [data-measure="chest"],
+.size-guide-grid[data-kind="bottom"] [data-measure="shoulder"] { display: none; }

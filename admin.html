@@ -76,14 +76,19 @@
   <label>XL <input type="number" min="0" step="1" value="0" name="size-XL"></label>
 </div>
 <small class="field-help">Total stock is calculated from the sizes above.</small>
-<label>Size guide (chest / length, inches)</label>
-<div class="size-guide-grid">
-  <div class="sg-head"><span>Size</span><span>Chest</span><span>Length</span></div>
-  <div class="sg-row"><span>XS</span><input type="text" name="guide-XS-chest" placeholder="34–36"><input type="text" name="guide-XS-length" placeholder="26"></div>
-  <div class="sg-row"><span>S</span><input type="text" name="guide-S-chest" placeholder="36–38"><input type="text" name="guide-S-length" placeholder="27"></div>
-  <div class="sg-row"><span>M</span><input type="text" name="guide-M-chest" placeholder="38–40"><input type="text" name="guide-M-length" placeholder="28"></div>
-  <div class="sg-row"><span>L</span><input type="text" name="guide-L-chest" placeholder="40–42"><input type="text" name="guide-L-length" placeholder="29"></div>
-  <div class="sg-row"><span>XL</span><input type="text" name="guide-XL-chest" placeholder="42–44"><input type="text" name="guide-XL-length" placeholder="30"></div>
+<label>Size guide (inches)</label>
+<div class="size-guide-grid" data-kind="top">
+  <div class="sg-head"><span>Size</span><span data-measure="chest">Chest</span><span data-measure="shoulder">Shoulder</span><span data-measure="waist">Waist</span><span>Length</span></div>
+  <div class="sg-row"><span>XS</span><input data-measure="chest" type="text" name="guide-XS-chest" placeholder="34–36"><input data-measure="shoulder" type="text" name="guide-XS-shoulder" placeholder="14"><input data-measure="waist" type="text" name="guide-XS-waist" placeholder="26–28"><input type="text" name="guide-XS-length" placeholder="26"></div>
+  <div class="sg-row"><span>S</span><input data-measure="chest" type="text" name="guide-S-chest" placeholder="36–38"><input data-measure="shoulder" type="text" name="guide-S-shoulder" placeholder="14.5"><input data-measure="waist" type="text" name="guide-S-waist" placeholder="28–30"><input type="text" name="guide-S-length" placeholder="27"></div>
+  <div class="sg-row"><span>M</span><input data-measure="chest" type="text" name="guide-M-chest" placeholder="38–40"><input data-measure="shoulder" type="text" name="guide-M-shoulder" placeholder="15"><input data-measure="waist" type="text" name="guide-M-waist" placeholder="30–32"><input type="text" name="guide-M-length" placeholder="28"></div>
+  <div class="sg-row"><span>L</span><input data-measure="chest" type="text" name="guide-L-chest" placeholder="40–42"><input data-measure="shoulder" type="text" name="guide-L-shoulder" placeholder="15.5"><input data-measure="waist" type="text" name="guide-L-waist" placeholder="32–34"><input type="text" name="guide-L-length" placeholder="29"></div>
+  <div class="sg-row"><span>XL</span><input data-measure="chest" type="text" name="guide-XL-chest" placeholder="42–44"><input data-measure="shoulder" type="text" name="guide-XL-shoulder" placeholder="16"><input data-measure="waist" type="text" name="guide-XL-waist" placeholder="34–36"><input type="text" name="guide-XL-length" placeholder="30"></div>
+</div>
+<div id="power-guide-wrap" class="hidden">
+  <label for="product-power-stock">Power availability (SPH / CYL = stock)</label>
+  <textarea id="product-power-stock" name="powerStock" rows="8" placeholder="-2.00 / -0.50 = 3&#10;-1.00 / 0.00 = 0&#10;+1.50 / -1.00 = 2"></textarea>
+  <small class="field-help">One power per line. If stock is 0, the customer will see "Not available".</small>
 </div>
       <label for="product-tone">Color / tone</label><input id="product-tone" name="tone" maxlength="60" required>
       <label for="product-label">Small label</label><input id="product-label" name="label" maxlength="50" placeholder="New arrival" required>

@@ -7,6 +7,7 @@
   const getJSON = (key, fallback) => { try { const value = JSON.parse(localStorage.getItem(key)); return value ?? fallback; } catch (_) { return fallback; } };
   let cart = getJSON(CART_KEY, {});
     let selectedSize = '';
+      let selectedPower = '';
   let wishlist = getJSON(WISH_KEY, []);
   let orders = [];
     let isMemberNow = false;
@@ -63,10 +64,10 @@
     if(cartBadge) cartBadge.textContent=cartCount; if(wishBadge) wishBadge.textContent=wishlist.length;
   }
 
-  function productCard(item){
+    function productCard(item){
     const loved=wishlist.includes(item.id);
     const stock=Number(item.stock ?? 0); const unavailable=stock<1;
-    return `<article class="product-card ${unavailable?'is-out-of-stock':''}" data-product-id="${safe(item.id)}"><div class="product-visual"><a href="product.html?id=${encodeURIComponent(item.id)}" aria-label="View ${safe(item.name)}"><img src="${safe(imageUrl(item.image,760))}" alt="${safe(item.name)} in ${safe(item.tone)}" loading="lazy"><span class="product-label">${unavailable?'Sold out':safe(item.label)}</span></a><button class="heart-button ${loved?'is-active':''}" type="button" data-wishlist="${safe(item.id)}" aria-label="${loved?'Remove':'Add'} ${safe(item.name)} ${loved?'from':'to'} wishlist">${loved?'♥':'♡'}</button><button class="quick-add" type="button" data-add="${safe(item.id)}" ${unavailable?'disabled':''}>${unavailable?'Sold out':`Quick add · ${formatPrice(item.price)}`}</button></div><div class="product-info"><div class="product-meta"><h3 class="product-name"><a href="product.html?id=${encodeURIComponent(item.id)}">${safe(item.name)}</a></h3><span class="product-category">${safe(categoryName(item.category))} · ${unavailable?'Out of stock':`${stock} available`}</span></div><div class="product-prices"><span class="regular-price">${formatPrice(item.price)}</span>${isMemberNow?`<span class="member-price">${formatPrice(memberPrice(item.price))}</span>`:''}</div>${isMemberNow?'<span class="member-tag">Member price applied</span>':'<span class="member-tag">Join the Circle for member price</span>'}</span></div></article>`;
+    return `<article class="product-card ${unavailable?'is-out-of-stock':''}" data-product-id="${safe(item.id)}"><div class="product-visual"><a href="product.html?id=${encodeURIComponent(item.id)}" aria-label="View ${safe(item.name)}"><img src="${safe(imageUrl(item.image,760))}" alt="${safe(item.name)} in ${safe(item.tone)}" loading="lazy"><span class="product-label">${unavailable?'Sold out':safe(item.label)}</span></a><button class="heart-button ${loved?'is-active':''}" type="button" data-wishlist="${safe(item.id)}" aria-label="${loved?'Remove':'Add'} ${safe(item.name)} ${loved?'from':'to'} wishlist">${loved?'♥':'♡'}</button><button class="quick-add" type="button" data-add="${safe(item.id)}" ${unavailable?'disabled':''}>${unavailable?'Sold out':`Quick add · ${formatPrice(item.price)}`}</button></div><div class="product-info"><div class="product-meta"><h3 class="product-name"><a href="product.html?id=${encodeURIComponent(item.id)}">${safe(item.name)}</a></h3><span class="product-category">${safe(categoryName(item.category))} · ${unavailable?'Out of stock':`${stock} available`}</span></div><div class="product-prices"><span class="regular-price">${formatPrice(item.price)}</span>${isMemberNow?`<span class="member-price">${formatPrice(memberPrice(item.price))}</span>`:''}</div>${isMemberNow?'<span class="member-tag">Member price applied</span>':'<span class="member-tag">Join the Circle for member price</span>'}</div></article>`;
   }
 
   function categoryName(id){ const found=categories.find(item=>item.id===id); return found?found.name:titleCase(id); }
@@ -139,12 +140,26 @@ const genderLabel=genderParam==='men'?'Men':genderParam==='women'?'Women':'';
     if(params.get('focus')==='search') setTimeout(()=>search?.focus(),180);
     apply();
   }
-
+        function powerListHtml(item){
+    const power = (item.sizeGuide && item.sizeGuide.power) || {};
+    const entries = Object.entries(power);
+    const rowStyle = 'display:grid;grid-template-columns:1fr auto;align-items:center;gap:24px;padding:12px 0;border-bottom:1px solid #e6e5df;font-size:14px;color:#1f1f1d;';
+    const labelStyle = 'font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#85867f;margin:20px 0 12px;';
+    const emptyStyle = 'font-size:14px;color:#5f605a;margin:12px 0 0;';
+    const rows = entries.map(([key, qty]) => {
+      const available = Number(qty) > 0;
+      return `<div style="${rowStyle}"><span>${safe(key)}</span>${available
+        ? `<button type="button" class="power-option" data-power="${safe(key)}" data-max="${Number(qty)}" style="border:1px solid #1f1f1d;background:#fff;padding:6px 14px;font:inherit;font-size:12px;cursor:pointer;">Select · ${Number(qty)} available</button>`
+        : '<span style="color:#9a9a92;text-align:right;">Not available</span>'}</div>`;
+    }).join('');
+    return `<div style="max-width:440px;margin:0 0 24px;"><p style="${labelStyle}">Power availability</p>${rows || `<p style="${emptyStyle}">No power details added yet.</p>`}<p id="power-chosen" style="font-size:13px;color:#5f605a;margin:12px 0 0;">No power selected</p></div>`;
+  }
       function renderProduct(){
     const host=document.getElementById('product-detail'); if(!host) return;
     const params=new URLSearchParams(location.search);
     const item=productById(params.get('id'))||products[0];
     if(!item){host.innerHTML='<div class="cart-empty"><h2>That product is unavailable.</h2><a class="button button-dark" href="shop.html">Browse the collection <span>↗</span></a></div>';return;}
+      
     const sizesData=item.sizes||{};
     const hasSizes=Object.keys(sizesData).length>0;
     const guideData=item.sizeGuide||{};
@@ -155,7 +170,7 @@ const genderLabel=genderParam==='men'?'Men':genderParam==='women'?'Women':'';
     document.title=`${item.name} — LUXORA`;
     const secondary=products.find(other=>other.category===item.category&&other.id!==item.id);
     host.innerHTML=`<div class="product-gallery"><div class="product-main-image"><img src="${safe(imageUrl(item.image,1200))}" alt="${safe(item.name)} — ${safe(item.tone)}" fetchpriority="high"></div><div class="product-thumb"><img src="${safe(imageUrl(secondary?.image||item.image,650))}" alt="${safe(item.name)} detail view" loading="lazy"></div><div class="product-thumb"><img src="${safe(imageUrl('photo-1529139574466-a303027c1d8b',650))}" alt="LUXORA styling inspiration" loading="lazy"></div></div>
-    <div class="detail-info"><span class="eyebrow">${safe(item.label)} · LUXORA STUDIO</span><h1>${safe(item.name)}</h1><span class="detail-category">${item.gender==='men'?'Men':'Women'} / ${safe(categoryName(item.category))} / ${safe(item.tone)} · ${Number(item.stock||0)} available</span>${sizesHtml}${sizeGuideHtml}<div class="detail-price-row"><span class="regular-price">${formatPrice(item.price)}</span>${isMemberNow?`<span class="member-price">${formatPrice(memberPrice(item.price))}</span>`:''}</div><p class="discount-note">${isMemberNow?'Member price applied':'Join the Circle to get member price'}</p><hr class="detail-rule"><p class="detail-description">${safe(item.description)}</p><div class="detail-quantity"><button type="button" data-quantity="minus" aria-label="Decrease quantity">−</button><span id="detail-qty">1</span><button type="button" data-quantity="plus" aria-label="Increase quantity">+</button></div><div class="detail-actions"><button type="button" class="button button-dark" data-add-detail="${safe(item.id)}" ${Number(item.stock||0)<1?'disabled':''}>${Number(item.stock||0)<1?'Sold out':'Add to bag <span>↗</span>'}</button><button type="button" class="detail-heart ${wishlist.includes(item.id)?'is-active':''}" data-wishlist="${safe(item.id)}" aria-label="Toggle wishlist">${wishlist.includes(item.id)?'♥':'♡'}</button></div><p class="delivery-note"><span>◇</span><span>Cash on delivery · Free delivery on orders over PKR 18,000; PKR 300 below.</span></p><hr class="detail-rule"><p class="detail-description" id="size-info"><strong>Good to know</strong><br>Product materials, fit, availability, and specifications are supplied by the store owner. Please check product details before ordering.</p></div>`;
+    <div class="detail-info"><span class="eyebrow">${safe(item.label)} · LUXORA STUDIO</span><h1>${safe(item.name)}</h1><span class="detail-category">${item.gender==='men'?'Men':'Women'} / ${safe(categoryName(item.category))} / ${safe(item.tone)} · ${Number(item.stock||0)} available</span>${item.category==='lens-glasses'?powerListHtml(item):sizesHtml+sizeGuideHtml}<div class="detail-price-row"><span class="regular-price">${formatPrice(item.price)}</span>${isMemberNow?`<span class="member-price">${formatPrice(memberPrice(item.price))}</span>`:''}</div><p class="discount-note">${isMemberNow?'Member price applied':'Join the Circle to get member price'}</p><hr class="detail-rule"><p class="detail-description">${safe(item.description)}</p><div class="detail-quantity"><button type="button" data-quantity="minus" aria-label="Decrease quantity">−</button><span id="detail-qty">1</span><button type="button" data-quantity="plus" aria-label="Increase quantity">+</button></div><div class="detail-actions"><button type="button" class="button button-dark" data-add-detail="${safe(item.id)}" ${Number(item.stock||0)<1?'disabled':''}>${Number(item.stock||0)<1?'Sold out':'Add to bag <span>↗</span>'}</button><button type="button" class="detail-heart ${wishlist.includes(item.id)?'is-active':''}" data-wishlist="${safe(item.id)}" aria-label="Toggle wishlist">${wishlist.includes(item.id)?'♥':'♡'}</button></div><p class="delivery-note"><span>◇</span><span>Cash on delivery · Free delivery on orders over PKR 18,000; PKR 300 below.</span></p><hr class="detail-rule"><p class="detail-description" id="size-info"><strong>Good to know</strong><br>Product materials, fit, availability, and specifications are supplied by the store owner. Please check product details before ordering.</p></div>`;
     const related=document.getElementById('related-products'); if(related) related.innerHTML=products.filter(p=>p.category===item.category&&p.id!==item.id).concat(products.filter(p=>p.category!==item.category)).slice(0,4).map(productCard).join('');
   }
 
@@ -172,13 +187,13 @@ const genderLabel=genderParam==='men'?'Men':genderParam==='women'?'Women':'';
       .map(([key,qty])=>{const {id,size}=parseCartKey(key);return {key,qty:Number(qty),id,size};})
       .filter(x=>productById(x.id)&&x.qty>0);
     if(!items.length){host.innerHTML=`<div class="cart-empty"><div class="empty-icon">▱</div><h2>Your bag is taking a quiet moment.</h2><p>Find a piece you love and it will be waiting here.</p><a class="button button-dark" href="shop.html">Explore the collection <span>↗</span></a></div>`;return;}
-    const stockOf=x=>{const item=productById(x.id);return x.size?Number(item.sizes?.[x.size]||0):Number(item.stock||0);};
+        const stockOf=x=>{const item=productById(x.id);if(x.size&&item.category==='lens-glasses')return Number((item.sizeGuide?.power||{})[x.size]||0);return x.size?Number(item.sizes?.[x.size]||0):Number(item.stock||0);};
     const total=cartTotal();
     const hasStockIssues=items.some(x=>x.qty>Math.min(stockOf(x),100));
     const delivery=total>=18000?0:300;
     host.innerHTML=`<div class="cart-items">${items.map(x=>{
       const item=productById(x.id);const stock=stockOf(x);const max=Math.min(stock,100);
-      return `<article class="cart-row"><a class="cart-thumb" href="product.html?id=${encodeURIComponent(x.id)}"><img src="${safe(imageUrl(item.image,350))}" alt="${safe(item.name)}"></a><div><h2 class="cart-item-name"><a href="product.html?id=${encodeURIComponent(x.id)}">${safe(item.name)}</a></h2><div class="cart-item-category">${safe(categoryName(item.category))}${x.size?' · Size '+safe(x.size):''} · ${stock} available</div><div class="cart-item-price">${formatPrice(item.price)} <span class="regular-price">/ illustrative member example ${formatPrice(memberPrice(item.price))}</span></div><div class="quantity-control"><button data-cart-qty="minus" data-id="${safe(x.key)}" aria-label="Decrease ${safe(item.name)} quantity">−</button><span>${x.qty}${x.qty>max?' · only '+max+' orderable':''}</span><button data-cart-qty="plus" data-id="${safe(x.key)}" aria-label="Increase ${safe(item.name)} quantity" ${x.qty>=max?'disabled':''}>+</button></div><button class="remove-item" data-remove="${safe(x.key)}">Remove</button></div><div class="cart-row-total">${formatPrice(item.price*x.qty)}</div></article>`;
+      return `<article class="cart-row"><a class="cart-thumb" href="product.html?id=${encodeURIComponent(x.id)}"><img src="${safe(imageUrl(item.image,350))}" alt="${safe(item.name)}"></a><div><h2 class="cart-item-name"><a href="product.html?id=${encodeURIComponent(x.id)}">${safe(item.name)}</a></h2><div class="cart-item-category">${safe(categoryName(item.category))}${x.size?(item.category==='lens-glasses'?' · Power '+safe(x.size):' · Size '+safe(x.size)):''} · ${stock} available</div><div class="cart-item-price">${formatPrice(item.price)} <span class="regular-price">/ illustrative member example ${formatPrice(memberPrice(item.price))}</span></div><div class="quantity-control"><button data-cart-qty="minus" data-id="${safe(x.key)}" aria-label="Decrease ${safe(item.name)} quantity">−</button><span>${x.qty}${x.qty>max?' · only '+max+' orderable':''}</span><button data-cart-qty="plus" data-id="${safe(x.key)}" aria-label="Increase ${safe(item.name)} quantity" ${x.qty>=max?'disabled':''}>+</button></div><button class="remove-item" data-remove="${safe(x.key)}">Remove</button></div><div class="cart-row-total">${formatPrice(item.price*x.qty)}</div></article>`;
     }).join('')}</div><aside class="order-summary"><h2>Order summary</h2><div class="summary-line"><span>Subtotal</span><span>${formatPrice(total)}</span></div><div class="summary-line"><span>Delivery</span><span>${delivery?formatPrice(delivery):'Free'}</span></div><div class="summary-line summary-total"><span>Estimated total</span><span>${formatPrice(total+delivery)}</span></div><button class="button button-dark" data-checkout type="button" ${hasStockIssues?'disabled':''}>${hasStockIssues?'Update quantities to continue':'Continue to checkout <span>↗</span>'}</button><p class="checkout-note">Sign in or create an account before checkout. Pay cash when your order is delivered.</p></aside>`;
   }
 
@@ -229,6 +244,7 @@ const genderLabel=genderParam==='men'?'Men':genderParam==='women'?'Women':'';
     const pending=orders.filter(o=>o.paymentStatus==='Awaiting payment').length;
     const lowList=adminProductsAll.flatMap(item=>{
       const sizes=item.sizes||{};
+        let selectedPower = '';
       const rows=[];
       if(Object.keys(sizes).length){
         Object.entries(sizes).forEach(([size,qty])=>{
@@ -326,8 +342,20 @@ const genderLabel=genderParam==='men'?'Men':genderParam==='women'?'Women':'';
     form.elements.gender.value=item?.gender||'women';
 ['XS','S','M','L','XL'].forEach(size=>{ form.elements['size-'+size].value=item?.sizes?.[size]??0; });
     ['XS','S','M','L','XL'].forEach(size=>{ ['chest','length'].forEach(k=>{ const el=form.elements['guide-'+size+'-'+k]; if(el) el.value=item?.sizeGuide?.[size]?.[k]||''; }); });
+        form.elements.powerStock.value = Object.entries(item?.sizeGuide?.power || {}).map(([key, qty]) => `${key} = ${qty}`).join('\n');
 const heading=document.getElementById('product-dialog-title');if(heading)heading.textContent=item?'Edit product':'Add a product';
     dialog.showModal();
+        syncGuideKind();
+  }
+    function syncGuideKind(){
+    const category = document.getElementById('product-category')?.value;
+    const guide = document.querySelector('.size-guide-grid');
+        const isLens = category === 'lens-glasses';
+            document.querySelector('.size-stock-grid')?.classList.toggle('hidden', isLens);
+    document.getElementById('power-guide-wrap')?.classList.toggle('hidden', !isLens);
+    document.querySelector('.size-guide-grid')?.closest('div')?.classList.toggle('hidden', isLens);
+    if(!guide) return;
+    guide.dataset.kind = (category === 'trousers' || category === 'pants') ? 'bottom' : 'top';
   }
 
   function initAdmin(){
@@ -362,6 +390,8 @@ const heading=document.getElementById('product-dialog-title');if(heading)heading
         feedback.textContent='Password changed. Other sessions have been signed out.';
       }catch(error){feedback.textContent=error.message;}
     });
+        document.getElementById('product-category')?.addEventListener('change', syncGuideKind);
+    syncGuideKind();
     document.getElementById('admin-tab-products')?.addEventListener('click',()=>setAdminTab('products'));
     document.getElementById('admin-tab-orders')?.addEventListener('click',()=>setAdminTab('orders'));
     document.getElementById('admin-tab-messages')?.addEventListener('click',()=>setAdminTab('messages'));
@@ -436,7 +466,7 @@ const heading=document.getElementById('product-dialog-title');if(heading)heading
       if(!image){if(feedback)feedback.textContent='Choose an image file or enter an image URL / Unsplash photo ID.';return;}
       const sizes={}; ['XS','S','M','L','XL'].forEach(size=>{ sizes[size]=Number(form.elements['size-'+size].value||0); });
       const sizeGuide={}; ['XS','S','M','L','XL'].forEach(size=>{ ['chest','length'].forEach(k=>{ const el=form.elements['guide-'+size+'-'+k]; if(el) sizeGuide[size]=sizeGuide[size]||{}; sizeGuide[size][k]=el.value; }); });
-      const body={name:form.elements.name.value,category:form.elements.category.value,price:Number(form.elements.price.value),sizes, sizeGuide,gender:form.elements.gender.value,label:form.elements.label.value,image,tone:form.elements.tone.value,description:form.elements.description.value,sizeGuide};
+            const body={name:form.elements.name.value,category:form.elements.category.value,price:Number(form.elements.price.value),sizes,sizeGuide,gender:form.elements.gender.value,label:form.elements.label.value,image,tone:form.elements.tone.value,description:form.elements.description.value,powerStock:form.elements.powerStock?.value||''};
       const saveButton=form.querySelector('[type="submit"]');if(saveButton)saveButton.disabled=true;
       try{await adminRequest(id?`/api/admin/products/${encodeURIComponent(id)}`:'/api/admin/products',{method:id?'PUT':'POST',body:JSON.stringify(body)});document.getElementById('product-dialog')?.close();await renderAdmin();adminMessage(id?'Product updated.':'Product added.');}
       catch(error){const feedback=document.getElementById('product-form-feedback');if(feedback)feedback.textContent=error.message;}
@@ -557,8 +587,8 @@ if (emailField) emailField.value = session.user.email;
     if(!items.length){host.innerHTML='<div class="checkout-empty"><h2>Your bag is empty.</h2><p>Add a piece to your bag before checkout.</p><a class="button button-dark" href="shop.html">Browse the collection <span>↗</span></a></div>';return;}
     const total=items.reduce((sum,x)=>sum+productById(x.id).price*x.quantity,0);
       
-    const memberDiscount=session.user.isMember?Math.round(total*0.5):0;
-    const discountedTotal=total-memberDiscount;
+        const memberDiscount=session.user.isMember?Math.round(total*0.05):0;
+            const discountedTotal=total-memberDiscount;
     const delivery=discountedTotal>=18000?0:300;
         const summary=document.getElementById('checkout-summary');if(summary)summary.innerHTML=`<h2>Order summary</h2><div class="checkout-items">${items.map(x=>{const item=productById(x.id);return `<div class="checkout-item"><span>${safe(item.name)}${x.size?' ('+safe(x.size)+')':''} × ${x.quantity}</span><span>${formatPrice(item.price*x.quantity)}</span></div>`;}).join('')}</div><div class="summary-line"><span>Items subtotal</span><span>${formatPrice(total)}</span></div>${memberDiscount?`<div class="summary-line"><span>Member discount (5%)</span><span>− ${formatPrice(memberDiscount)}</span></div>`:''}<div class="summary-line"><span>Delivery</span><span>${delivery?formatPrice(delivery):'Free'}</span></div><div class="summary-line summary-total"><span>Order total</span><span>${formatPrice(discountedTotal+delivery)}</span></div><p class="checkout-note">Cash on delivery. Delivery is free over PKR 18,000; otherwise PKR 300.</p>`;if(summary)summary.innerHTML=`<h2>Order summary</h2><div class="checkout-items">${items.map(x=>{const item=productById(x.id);return `<div class="checkout-item"><span>${safe(item.name)}${x.size?' ('+safe(x.size)+')':''} × ${x.quantity}</span><span>${formatPrice(item.price*x.quantity)}</span></div>`;}).join('')}</div><div class="summary-line"><span>Items subtotal</span><span>${formatPrice(total)}</span></div> ${memberDiscount?`<div class="summary-line"><span>Member discount (5%)</span><span>${formatPrice(memberDiscount)}</span></div>`:''}<div class="summary-line"><span>Delivery</span><span>${delivery?formatPrice(delivery):'Free'}</span></div><div class="summary-line summary-total"><span>Order total</span><span>${formatPrice(discountedTotal+delivery)}</span></div><p class="checkout-note">Cash on delivery. Delivery is free over PKR 18,000; otherwise PKR 300.</p>`;
     
@@ -681,7 +711,8 @@ if (emailField) emailField.value = session.user.email;
     const item=productById(id); if(!item) return;
     if((item.sizes&&Object.keys(item.sizes).length)&&!size){ showToast('Please select a size first.'); return; }
     const key=cartKey(id,size);
-    const stock=size?Math.min(Number(item.sizes[size]||0),100):Math.min(Number(item.stock||0),100);
+        const isLens=item.category==='lens-glasses';
+    const stock=isLens?Math.min(Number((item.sizeGuide?.power||{})[size]||0),100):size?Math.min(Number(item.sizes[size]||0),100):Math.min(Number(item.stock||0),100);
     const next=Number(cart[key]||0)+Number(qty||1);
     if(next>stock){ showToast(stock?`Only ${stock} can be ordered for ${item.name}${size?' in size '+size:''}.`:`${item.name} is sold out${size?' in size '+size:''}.`); return; }
     cart[key]=next; save();
@@ -700,9 +731,10 @@ if (emailField) emailField.value = session.user.email;
       const checkout=event.target.closest('[data-checkout]');if(checkout){event.preventDefault();try{await adminRequest('/api/customer/session');location.href='checkout.html';}catch(error){if(error.status===401)location.href='account.html?next=checkout.html';else showToast('Start the website with npm run dev to continue.');}return;}
       const wish=event.target.closest('[data-wishlist]');if(wish){event.preventDefault();toggleWishlist(wish.dataset.wishlist);return;}
       const quick=event.target.closest('[data-add]');if(quick){addToCart(quick.dataset.add);return;}
-      const addDetail=event.target.closest('[data-add-detail]');if(addDetail){addToCart(addDetail.dataset.addDetail,Number(document.getElementById('detail-qty')?.textContent||1),selectedSize);return;}
+            const addDetail=event.target.closest('[data-add-detail]');if(addDetail){const item=productById(addDetail.dataset.addDetail);if(item&&item.category==='lens-glasses'&&!selectedPower){showToast('Please select a power first.');return;}addToCart(addDetail.dataset.addDetail,Number(document.getElementById('detail-qty')?.textContent||1),item&&item.category==='lens-glasses'?selectedPower:selectedSize);return;}
       const demo=event.target.closest('[data-demo]');if(demo){event.preventDefault();showToast(demo.dataset.demo);return;}
-           const size=event.target.closest('[data-size]');if(size){document.querySelectorAll('.size-option').forEach(el=>el.classList.remove('selected'));size.classList.add('selected');selectedSize=size.dataset.size;document.getElementById('size-chosen')?.replaceChildren(document.createTextNode(selectedSize));return;}
+                     const powerBtn=event.target.closest('.power-option');if(powerBtn){const value=powerBtn.dataset.power;selectedPower=value;const note=document.getElementById('power-chosen');if(note)note.textContent='Selected power: '+value;document.querySelectorAll('.power-option').forEach(el=>{el.style.background='#fff';el.style.color='inherit';});powerBtn.style.background='#1f1f1d';powerBtn.style.color='#fff';return;} 
+      const size=event.target.closest('[data-size]');if(size){document.querySelectorAll('.size-option').forEach(el=>el.classList.remove('selected'));size.classList.add('selected');selectedSize=size.dataset.size;document.getElementById('size-chosen')?.replaceChildren(document.createTextNode(selectedSize));return;}
       const qtyButton=event.target.closest('[data-quantity]');if(qtyButton){const item=productById(document.querySelector('[data-add-detail]')?.dataset.addDetail);const node=document.getElementById('detail-qty');let amount=Number(node?.textContent||1);amount=qtyButton.dataset.quantity==='plus'?Math.min(100,Number(item?.stock||0),amount+1):Math.max(1,amount-1);if(node)node.textContent=amount;return;}
       const cartQty=event.target.closest('[data-cart-qty]');if(cartQty){const id=cartQty.dataset.id;const next=Number(cart[id]||0)+(cartQty.dataset.cartQty==='plus'?1:-1);if(next>Math.min(Number(productById(id)?.stock||0),100)){showToast('That is all the stock currently available.');return;}cart[id]=Math.max(0,next);if(!cart[id])delete cart[id];save();renderCart();return;}
       const remove=event.target.closest('[data-remove]');if(remove){delete cart[remove.dataset.remove];save();renderCart();showToast('Piece removed from your bag.');}

@@ -151,6 +151,14 @@ async function listOrders(customerId = null) {
 function slugify(value) {
   return String(value).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 55);
 }
+function parsePowerStock(text) {
+  const result = {};
+  String(text || '').split(/\r?\n/).forEach(line => {
+    const match = /^\s*([+-]?\d+(?:\.\d+)?)\s*\/\s*([+-]?\d+(?:\.\d+)?)\s*=\s*(\d+)\s*$/.exec(line);
+    if (match) result[`${Number(match[1]).toFixed(2)} / ${Number(match[2]).toFixed(2)}`] = Number(match[3]);
+  });
+  return result;
+}
 function validateProduct(body, previous = null) {
   const name = String(body.name || '').trim();
   const category = String(body.category || '');
@@ -188,6 +196,11 @@ function validateProduct(body, previous = null) {
       const length = String(row.length || '').trim().slice(0, 20);
       if (chest || length) sizeGuide[size] = { chest, length };
     }
+  }
+      if (category === 'lens-glasses') {
+    for (const size of Object.keys(sizes)) delete sizes[size];
+    sizeGuide.power = parsePowerStock(body.powerStock);
+    stock = Object.values(sizeGuide.power).reduce((sum, qty) => sum + qty, 0);
   }
   return { name, category, price, stock, label, image, tone, description, gender, sizes: JSON.stringify(sizes), sizeGuide: JSON.stringify(sizeGuide) };
 }
@@ -571,9 +584,9 @@ async function api(req, res, pathname) {
     for (const entry of requested) {
       const id = String(entry.id || '');
       const quantity = Number(entry.quantity);
-      const size = String(entry.size || '').toUpperCase().slice(0, 3);
+     const size = String(entry.size || '').trim().slice(0, 30).toUpperCase();
       if (!id || !Number.isSafeInteger(quantity) || quantity < 1 || quantity > 100 || unique.has(id)) return fail(res, 400, 'Please review the quantities in your bag.');
-      if (size && !SIZES.includes(size)) return fail(res, 400, 'Choose a valid size.');
+            if (size && !SIZES.includes(size) && !String(size).includes(' / ')) return fail(res, 400, 'Choose a valid size.');
       unique.set(id, { quantity, size });
     }
 

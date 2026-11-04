@@ -15,7 +15,7 @@ try { fs.mkdirSync(UPLOAD_DIR, { recursive: true }); } catch (_) {}
 const CATEGORIES = new Set(['jackets', 'pants', 'shirts', 'trousers', 'artificial-glasses', 'lens-glasses', 'watches', 'more']);
 const ORDER_STATUSES = new Set(['Received', 'Processing', 'Shipped', 'Delivered', 'Cancelled']);
 const PAYMENT_STATUSES = new Set(['Awaiting payment', 'Paid', 'Failed', 'Refunded', 'Pay on delivery']);
-const PAYMENT_METHODS = new Map([['cod', 'Cash on delivery'], ['easypaisa', 'Easypaisa'], ['jazzcash', 'JazzCash']]);
+const PAYMENT_METHODS = new Map([['cod', 'Cash on delivery'], ['easypaisa', 'Easypaisa'], ['jazzcash', 'JazzCash'], ['aik', 'Aik Digital (Islamic bank transfer)']]);
 const GENDERS = new Set(['men', 'women']);
 const SIZES = ['XS', 'S', 'M', 'L', 'XL'];
 const SESSION_MS = 12 * 60 * 60 * 1000;

@@ -541,8 +541,9 @@ const heading=document.getElementById('product-dialog-title');if(heading)heading
     showAccount();
   }
        const PAYMENT_ACCOUNTS = {
-    easypaisa: { title: 'Easypaisa account', details: 'Account number: 03296363295 · Title: Mr Ezan Tahir' },
-    jazzcash: { title: 'JazzCash account', details: 'Account number: 03296363295 · Title: Mr Ezan Tahir' }
+    easypaisa: { title: 'Easypaisa account', details: 'Account number: 03296363295 · Title: Mr Azan Tahir' },
+    jazzcash: { title: 'JazzCash account', details: 'Account number: 03296363295 · Title: Mr Azan Tahir' },
+    aik: { title: 'Aik Digital account', details: 'Business name: luxora · IBAN: PK49BKIP9999903238910242 · Islamic bank transfer' },
   };
   async function initCheckout(){
     const host=document.getElementById('checkout-content');if(!host)return;
@@ -566,7 +567,7 @@ if (emailField) emailField.value = session.user.email;
     const submitButton = document.getElementById('checkout-submit');
     const refreshPayment = () => {
       const method = document.querySelector('input[name="paymentMethod"]:checked')?.value || 'cod';
-      const isMobile = method === 'easypaisa' || method === 'jazzcash';
+      const isMobile = method !== 'cod';
       mobileBox?.classList.toggle('hidden', !isMobile);
       if (isMobile) {
         document.getElementById('mobile-payment-title').textContent = PAYMENT_ACCOUNTS[method].title;

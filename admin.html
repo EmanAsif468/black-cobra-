@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f5f2">
   <meta name="robots" content="noindex, nofollow">
-  <title>Admin panel — LUXORA</title>
+  <title>Admin panel — BLACK COBRA</title>
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/admin.css">
   <link rel="stylesheet" href="css/admin-orders.css">
@@ -16,7 +16,7 @@
   <div id="site-header"></div>
   <main class="wrap page-shell admin-shell">
     <section class="admin-login" id="admin-login">
-      <span class="eyebrow">LUXORA STUDIO · ADMIN</span>
+      <span class="eyebrow">BLACK COBRA STUDIO · ADMIN</span>
       <h1>Welcome <em>back.</em></h1>
       <p>Sign in to manage products and review customer orders.</p>
       <form id="admin-login-form" class="admin-login-form">
@@ -29,7 +29,7 @@
     </section>
 
     <section class="admin-login hidden" id="admin-setup">
-      <span class="eyebrow">FIRST TIME · LUXORA STUDIO</span>
+      <span class="eyebrow">FIRST TIME · BLACK COBRA STUDIO</span>
       <h1>Create your <em>admin password.</em></h1>
       <p>This password protects product and order management. Choose one only you know and keep it private.</p>
       <form id="admin-setup-form" class="admin-login-form">
@@ -44,7 +44,7 @@
     </section>
 
     <section id="admin-dashboard" class="hidden">
-      <div class="admin-topline"><div><span class="eyebrow">LUXORA STUDIO</span><h1>Product <em>management.</em></h1></div><span class="demo-badge admin-secure-badge">PASSWORD PROTECTED</span></div>
+      <div class="admin-topline"><div><span class="eyebrow">BLACK COBRA STUDIO</span><h1>Product <em>management.</em></h1></div><span class="demo-badge admin-secure-badge">PASSWORD PROTECTED</span></div>
       <section class="admin-warning"><span>i</span><p><strong>Store manager.</strong> Product edits save to the server catalogue. Customer orders appear here after they sign in and place an order.</p></section>
       <div class="admin-welcome"><div><span class="eyebrow">YOUR STORE CATALOGUE</span><h2>Manage your pieces.</h2><p>Add products, update details, or remove items from the storefront.</p></div><div class="admin-head-actions"><button id="admin-toggle-password" class="button button-outline" type="button">Change password</button><button id="admin-new-product" class="button button-dark" type="button">+ Add a product</button><button id="admin-logout" class="button button-outline" type="button">Sign out</button></div></div>
       <div class="admin-metrics admin-single-metric"><article><span>PRODUCTS IN CATALOGUE</span><strong id="admin-product-count">0</strong><small>Saved on this website's server</small></article><article><span>CUSTOMER ORDERS</span><strong id="admin-order-count">0</strong><small>Orders placed through checkout</small></article></div>
@@ -62,7 +62,7 @@
   </main>
   <dialog id="product-dialog" class="product-dialog">
     <form id="product-form" class="product-admin-form">
-      <div class="dialog-heading"><div><span class="eyebrow">LUXORA CATALOGUE</span><h2 id="product-dialog-title">Add a product</h2></div><button id="product-dialog-close" type="button" class="dialog-close" aria-label="Close">×</button></div>
+      <div class="dialog-heading"><div><span class="eyebrow">BLACK COBRA CATALOGUE</span><h2 id="product-dialog-title">Add a product</h2></div><button id="product-dialog-close" type="button" class="dialog-close" aria-label="Close">×</button></div>
       <input type="hidden" name="productId">
       <label for="product-name">Product name</label><input id="product-name" name="name" maxlength="100" required>
       <div class="admin-form-row"><div><label for="product-category">Category</label><select id="product-category" name="category" required><option value="jackets">Jackets</option><option value="pants">Pants</option><option value="shirts">Shirts</option><option value="trousers">Trousers</option><option value="artificial-glasses">Artificial glasses</option><option value="lens-glasses">Lens glasses</option><option value="watches">Watches</option><option value="more">More to love</option></select></div><div><label for="product-price">Price (PKR)</label><input id="product-price" name="price" type="number" min="1" step="1" required></div></div>
